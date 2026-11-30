@@ -379,6 +379,8 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 .pc b{display:block;color:var(--ink);font-size:14px}
 .pc .s{display:block;font-size:12px}
 .pc .btn,.pc .btn2{padding:9px 16px;white-space:nowrap;font-size:13px;flex-shrink:0}
+.pc.warn{background:var(--peach);border-color:rgba(242,154,31,.45)}
+@media(max-width:420px){.pc{flex-wrap:wrap}.pc .tx{flex:1 1 calc(100% - 50px)}.pc .btn,.pc .btn2{margin-left:38px}}
 .pn{margin:-6px 0 16px;padding:10px 12px;border-radius:14px;background:var(--peach);color:var(--ink);font-size:13px;line-height:1.6}
 
 /* ===== แจ้งเตือนงานใหม่ (มุมขวาบน) ===== */
@@ -445,6 +447,14 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 .unv-badge.ok{background:rgba(31,169,122,.15);color:#13805C}
 .unv-badge.no{background:rgba(229,72,77,.14);color:#C93338}
 .unv-open{font-size:11px;font-weight:600;color:#B86E00}
+.unv-push{font-size:11px;font-weight:600;white-space:nowrap}
+.unv-push.on{color:#2E5FBF}
+.unv-push.off{color:#8A94A6}
+.unv-tabs.t4{grid-template-columns:repeat(4,1fr)}
+.unv-tabs.t4 .unv-tab{font-size:12px;line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.unv-tabs.t4 .unv-tab b{margin-left:0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .unv-push.on{color:#8FB4FF}:root:not([data-theme=light]) .unv-push.off{color:#9AA4B5}}
+:root[data-theme=dark] .unv-push.on{color:#8FB4FF}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .unv-badge.ok{color:#5FE0B2}:root:not([data-theme=light]) .unv-badge.no{color:#FF8A8E}:root:not([data-theme=light]) .unv-open{color:#FFB84D}}
 .unv-empty{padding:28px 8px;text-align:center;font-size:14px}
 @media (max-width:380px){.unv-st .unv-open{display:none}.unv-av{width:40px;height:40px}}
@@ -1470,29 +1480,33 @@ function showUnverified(d){
   if(!all){const no={};(d.list||[]).forEach(t=>{no[t.id]=1});
     all=TEACHERS.map(t=>no[t.id]?null:{id:t.id,name:t.name,subject:t.subject||'',open:0,verified:true}).filter(Boolean).concat((d.list||[]).map(t=>Object.assign({verified:false},t)))}
   const list=all.filter(t=>!t.verified),okN=all.length-list.length,pct=all.length?Math.round(okN*100/all.length):0;
+  /* สถานะแจ้งเตือน (push = จำนวนเครื่องในชีต Devices) มีเฉพาะเซิร์ฟเวอร์รุ่นใหม่ */
+  const hasPush=all.some(t=>typeof t.push==='number'),noPush=hasPush?all.filter(t=>!t.push).sort((a,b)=>(b.verified-a.verified)||b.open-a.open||String(a.name).localeCompare(b.name,'th')):[],pushN=all.length-noPush.length;
+  const msgPush=noPush.length?'ครูที่ยังไม่ได้เปิดแจ้งเตือน EduTask บนมือถือ ตามรายชื่อนี้ (จะไม่รู้เมื่อมีงานใหม่)\n\nวิธีเปิด:\n1) เปิดลิงก์ EduTask ด้วย Chrome (Android) หรือ Safari (iPhone) – ห้ามเปิดในแอป LINE\n2) iPhone: กดแชร์ → เพิ่มไปยังหน้าจอโฮม แล้วเปิดจากไอคอน\n3) เมนู "งานของฉัน" เลือกชื่อตัวเอง ใส่ PIN\n4) กด "เปิดแจ้งเตือน" แล้วเลือก อนุญาต\n\n'+noPush.map((t,i)=>(i+1)+'. '+t.name+(t.verified?'':' (ยังไม่ตั้ง PIN)')).join('\n'):'';
   const msg=list.length?'ครูที่ยังไม่ยืนยันตัวตน (ยังไม่ตั้ง PIN) ตามรายชื่อนี้ กรุณาเข้าระบบ EduTask ที่เมนู "งานของฉัน" เลือกชื่อตัวเอง แล้วตั้ง PIN\n\n'+list.map((t,i)=>(i+1)+'. '+t.name+(t.open?' (งานค้าง '+t.open+')':'')).join('\n'):'';
   const ico=(v)=>v?'<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v7M12 18v.5"/></svg>';
   el.id='unv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','unvT');
   el.innerHTML=`<div class="sw-box"><div class="unv-hd"><div><h2 class="sw-t" id="unvT">สถานะการยืนยันตัวตนของครู</h2><p>“ยืนยันตัวตน” = เคยตั้ง PIN เข้าใช้งานแล้ว</p></div><button type="button" class="unv-x" aria-label="ปิด">×</button></div>`+
     `<div class="unv-sum"><div class="unv-sum-t"><span class="unv-pct">${pct}<small>%</small></span><span class="text-sm">ยืนยันแล้ว <b style="color:var(--ink)">${okN}</b> จาก ${all.length||total} ท่าน</span></div>`+
     `<div class="unv-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="สัดส่วนครูที่ยืนยันตัวตนแล้ว"><i style="width:${pct}%"></i></div>`+
-    `<div class="unv-leg"><span><i style="background:var(--ok)"></i>ยืนยันแล้ว <b style="color:var(--ok)">${okN}</b></span><span><i style="background:#E5484D"></i>ยังไม่ยืนยัน <b style="color:#E5484D">${list.length}</b></span></div></div>`+
-    `<div class="unv-tabs" role="tablist"><button type="button" class="unv-tab" role="tab" data-t="no">ยังไม่ยืนยัน<b>${list.length}</b></button><button type="button" class="unv-tab" role="tab" data-t="ok">ยืนยันแล้ว<b>${okN}</b></button><button type="button" class="unv-tab" role="tab" data-t="all">ทั้งหมด<b>${all.length}</b></button></div>`+
+    `<div class="unv-leg"><span><i style="background:var(--ok)"></i>ยืนยันแล้ว <b style="color:var(--ok)">${okN}</b></span><span><i style="background:#E5484D"></i>ยังไม่ยืนยัน <b style="color:#E5484D">${list.length}</b></span>${hasPush?`<span>🔔 เปิดแจ้งเตือนแล้ว <b style="color:var(--ink)">${pushN}</b>/${all.length}</span>`:''}</div></div>`+
+    `<div class="unv-tabs${hasPush?' t4':''}" role="tablist"><button type="button" class="unv-tab" role="tab" data-t="no">ยังไม่ยืนยัน<b>${list.length}</b></button><button type="button" class="unv-tab" role="tab" data-t="ok">ยืนยันแล้ว<b>${okN}</b></button>${hasPush?`<button type="button" class="unv-tab" role="tab" data-t="push">ไม่แจ้งเตือน<b>${noPush.length}</b></button>`:''}<button type="button" class="unv-tab" role="tab" data-t="all">ทั้งหมด<b>${all.length}</b></button></div>`+
     `<input type="search" class="unv-q" placeholder="ค้นหาชื่อหรือกลุ่มสาระ" aria-label="ค้นหาครู" autocomplete="off"><div class="unv-list" role="list"></div>`+
-    `<div class="sw-b">${list.length?'<button type="button" class="sw-no unv-cp">คัดลอกข้อความ</button>':''}<button type="button" class="sw-ok unv-ok">ปิด</button></div></div>`;
-  let tab=list.length?'no':'all',q='',done=false;
+    `<div class="sw-b"><button type="button" class="sw-no unv-cp">คัดลอกข้อความ</button><button type="button" class="sw-ok unv-ok">ปิด</button></div></div>`;
+  let tab=list.length?'no':noPush.length?'push':'all',q='',done=false;
   const box=el.querySelector('.unv-list'),tabs=[...el.querySelectorAll('.unv-tab')];
   function row(t){
     const x=TEACHERS.find(a=>a.id===t.id)||{initials:'?'},v=t.verified,c=v?'ok':'no';
-    return `<div class="unv-row ${c}" role="listitem"><span class="unv-av" style="${tbgFlat(x)}">${esc(x.initials||'?')}<em>${ico(v)}</em></span><span class="min-w-0 flex-1"><b class="unv-nm">${esc(t.name)}</b><span class="unv-sb">${esc(t.subject||'')}</span></span><span class="unv-st"><span class="unv-badge ${c}">${v?'ยืนยันแล้ว':'ยังไม่ยืนยัน'}</span>${t.open?`<span class="unv-open">งานค้าง ${t.open}</span>`:''}</span></div>`;
+    return `<div class="unv-row ${c}" role="listitem"><span class="unv-av" style="${tbgFlat(x)}">${esc(x.initials||'?')}<em>${ico(v)}</em></span><span class="min-w-0 flex-1"><b class="unv-nm">${esc(t.name)}</b><span class="unv-sb">${esc(t.subject||'')}</span></span><span class="unv-st"><span class="unv-badge ${c}">${v?'ยืนยันแล้ว':'ยังไม่ยืนยัน'}</span>${hasPush?`<span class="unv-push ${t.push?'on':'off'}">${t.push?'🔔 รับแจ้งเตือน'+(t.push>1?' '+t.push+' เครื่อง':''):'🔕 ไม่รับแจ้งเตือน'}</span>`:''}${t.open?`<span class="unv-open">งานค้าง ${t.open}</span>`:''}</span></div>`;
   }
   function draw(){
     tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab?'true':'false'));
     const k=q.trim().toLowerCase();
-    let rows=tab==='no'?list:tab==='ok'?all.filter(t=>t.verified):all.slice().sort((a,b)=>(a.verified-b.verified)||b.open-a.open||String(a.name).localeCompare(b.name,'th'));
+    let rows=tab==='no'?list:tab==='push'?noPush:tab==='ok'?all.filter(t=>t.verified):all.slice().sort((a,b)=>(a.verified-b.verified)||b.open-a.open||String(a.name).localeCompare(b.name,'th'));
     if(k)rows=rows.filter(t=>(t.name+' '+(t.subject||'')).toLowerCase().includes(k));
-    box.innerHTML=rows.length?rows.map(row).join(''):`<p class="unv-empty">${k?'ไม่พบรายชื่อที่ค้นหา':tab==='no'?'ครูทุกท่านยืนยันตัวตนแล้ว 🎉':'ยังไม่มีครูที่ยืนยันตัวตน'}</p>`;
+    box.innerHTML=rows.length?rows.map(row).join(''):`<p class="unv-empty">${k?'ไม่พบรายชื่อที่ค้นหา':tab==='no'?'ครูทุกท่านยืนยันตัวตนแล้ว 🎉':tab==='push'?'ครูทุกท่านเปิดแจ้งเตือนแล้ว 🎉':'ยังไม่มีครูที่ยืนยันตัวตน'}</p>`;
     box.scrollTop=0;
+    const m=curMsg();cp.hidden=!m;cp.textContent=tab==='push'?'คัดลอกวิธีเปิดแจ้งเตือน':'คัดลอกข้อความ';
   }
   tabs.forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
   el.querySelector('.unv-q').oninput=e=>{q=e.target.value;draw()};
@@ -1502,7 +1516,9 @@ function showUnverified(d){
   el.onclick=e=>{if(e.target===el)fin()};
   el.querySelector('.unv-ok').onclick=fin;el.querySelector('.unv-x').onclick=fin;
   const cp=el.querySelector('.unv-cp');
+  function curMsg(){return tab==='push'?msgPush:tab==='no'?msg:(msg||msgPush)}
   if(cp)cp.onclick=async()=>{
+    const msg=curMsg();if(!msg)return;
     try{await navigator.clipboard.writeText(msg);toast('คัดลอกแล้ว นำไปวางใน LINE ได้เลย')}
     catch(e){const ta=document.createElement('textarea');ta.value=msg;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('คัดลอกแล้ว นำไปวางใน LINE ได้เลย')}catch(_){swal({icon:'error',title:'คัดลอกไม่สำเร็จ'})}ta.remove()}
   };
@@ -1709,6 +1725,27 @@ var PushUI=(function(){
   var isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   var standalone=function(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true};
   var supported=('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window)&&/^https?:$/.test(location.protocol);
+  var isLine=/Line\//i.test(ua),inApp=isLine||/FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|; wv\)/i.test(ua);
+  /* การ์ดเมื่อรับแจ้งเตือนไม่ได้ – บอกเหตุผลและวิธีแก้ แทนการซ่อนการ์ดเงียบ ๆ (title = หัวเรื่องของการ์ด) */
+  function blockedCard(title){
+    if(inApp){
+      var app=isLine?'LINE':'แอปนี้';
+      return '<div class="pc warn"><span class="em">⚠️</span><div class="tx"><b>'+title+' – ต้องเปิดด้วย '+(isIOS?'Safari':'Chrome')+'</b><span class="s">ตอนนี้เปิดอยู่ในเบราว์เซอร์ของ '+app+' ซึ่งรับแจ้งเตือนไม่ได้ '+
+        (isLine?'กดปุ่ม "เปิดใน '+(isIOS?'Safari':'Chrome')+'"':'แตะเมนู ⋮ หรือ ⋯ แล้วเลือก "เปิดในเบราว์เซอร์"')+(isIOS?' แล้วติดตั้งลงหน้าจอโฮม':'')+'</span></div>'+
+        (isLine?'<button type="button" class="btn" onclick="PushUI.openExternal()">เปิดใน '+(isIOS?'Safari':'Chrome')+'</button>':'<button type="button" class="btn2" onclick="PushUI.copyLink()">คัดลอกลิงก์</button>')+'</div>';
+    }
+    if(isIOS&&!standalone())return '<div class="pc"><span class="em">🔔</span><div class="tx"><b>'+title+' บน iPhone</b><span class="s">ต้องติดตั้งแอปลงหน้าจอโฮมด้วย Safari ก่อน แล้วเปิดจากไอคอนบนหน้าจอ (iOS 16.4 ขึ้นไป)</span></div><button type="button" class="btn" onclick="EduInstall.go()">วิธีติดตั้ง</button></div>';
+    if(!/^https?:$/.test(location.protocol))return '<div class="pc warn"><span class="em">⚠️</span><div class="tx"><b>'+title+'</b><span class="s">ต้องเปิดผ่านเว็บไซต์ (https) จึงจะรับแจ้งเตือนได้</span></div></div>';
+    return '<div class="pc warn"><span class="em">⚠️</span><div class="tx"><b>'+title+' – เบราว์เซอร์นี้ไม่รองรับ</b><span class="s">เปิดหน้านี้ด้วย '+(isIOS?'Safari แล้วติดตั้งลงหน้าจอโฮม':'Google Chrome')+' เพื่อรับแจ้งเตือนบนมือถือ</span></div><button type="button" class="btn2" onclick="PushUI.copyLink()">คัดลอกลิงก์</button></div>';
+  }
+  function cleanUrl(){return location.href.replace(/[?&]openExternalBrowser=1/,'').replace(/[?&]$/,'')}
+  /* LINE รองรับพารามิเตอร์ openExternalBrowser=1 → เปิดลิงก์ด้วยเบราว์เซอร์หลักของเครื่อง */
+  function openExternal(){var u=cleanUrl();location.href=u+(u.indexOf('?')>=0?'&':'?')+'openExternalBrowser=1'}
+  function copyLink(){
+    var u=cleanUrl(),ok=function(){toast('คัดลอกลิงก์แล้ว นำไปวางใน '+(isIOS?'Safari':'Chrome')+' ได้เลย')};
+    var fb=function(){var ta=document.createElement('textarea');ta.value=u;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(_){swal({icon:'info',title:'คัดลอกลิงก์นี้',text:u})}ta.remove()};
+    try{navigator.clipboard.writeText(u).then(ok,fb)}catch(e){fb()}
+  }
   function saved(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
   function store(v){try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch(e){}}
   function loadScript(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){no(new Error('โหลดบริการแจ้งเตือนไม่ได้ ตรวจสอบอินเทอร์เน็ต'))};document.head.appendChild(s)})}
@@ -1738,9 +1775,9 @@ var PushUI=(function(){
     var el=g('pushCard');if(!el)return;
     if(!configured||!me||typeof TEACHERS==='undefined'||!TEACHERS.some(function(t){return t.id===me})){el.innerHTML='';return}
     var h='';
-    if(isIOS&&!standalone()){
-      h='<div class="pc"><span class="em">🔔</span><div class="tx"><b>รับแจ้งเตือนงานใหม่บน iPhone</b><span class="s">ต้องติดตั้งแอปลงหน้าจอก่อน แล้วเปิดจากไอคอนบนหน้าจอ</span></div><button type="button" class="btn" onclick="EduInstall.go()">วิธีติดตั้ง</button></div>';
-    }else if(supported){
+    if(inApp||(isIOS&&!standalone())||!supported){
+      h=blockedCard('รับแจ้งเตือนงานใหม่');
+    }else{
       var s=saved(),on=Notification.permission==='granted'&&s&&s.teacherId===me;
       h='<div class="pc"><span class="em">'+(on?'🔔':'🔕')+'</span><div class="tx"><b>แจ้งเตือนงานบนมือถือ</b><span class="s">'+
         (on?'เปิดอยู่ – จะเด้งเตือนเมื่อมีงานใหม่และเมื่อใกล้ครบกำหนด':'รับแจ้งเตือนเมื่อมีงานมอบหมายให้คุณ แม้ไม่ได้เปิดแอป')+'</span></div>'+
@@ -1760,9 +1797,9 @@ var PushUI=(function(){
     var id=asgId(asg),nm=asg,h='';
     if(asgTok(id)){
       if(configured){
-        if(isIOS&&!standalone()){
-          h='<div class="pc"><span class="em">🔔</span><div class="tx"><b>รับแจ้งเตือนเมื่อครูรับทราบ</b><span class="s">บน iPhone ต้องติดตั้งแอปลงหน้าจอก่อน แล้วเปิดจากไอคอนบนหน้าจอ</span></div><button type="button" class="btn" onclick="EduInstall.go()">วิธีติดตั้ง</button></div>';
-        }else if(supported){
+        if(inApp||(isIOS&&!standalone())||!supported){
+          h=blockedCard('แจ้งเตือนเมื่อครูรับทราบ');
+        }else{
           var s=asgSaved(),on=Notification.permission==='granted'&&s&&s.asgId===id;
           h='<div class="pc"><span class="em">'+(on?'🔔':'🔕')+'</span><div class="tx"><b>แจ้งเตือนเมื่อครูรับทราบงาน</b><span class="s">'+
             (on?'เปิดอยู่ – จะเด้งเตือนเมื่อครูกดรับทราบงานที่ '+esc2(nm)+' มอบหมาย':'รับแจ้งเตือนเมื่อครูกดรับทราบงานที่ '+esc2(nm)+' มอบหมาย แม้ไม่ได้เปิดแอป')+'</span></div>'+
@@ -1847,7 +1884,7 @@ var PushUI=(function(){
     if(/[?&]go=list/.test(location.search))setTimeout(function(){try{switchTab('tab-list')}catch(e){}},400);
     setTimeout(function(){silentSync();asgSync()},4000);
   });
-  return{enable:enable,disable:disable,draw:draw,badge:badge,drawAsg:drawAsg,asgEnable:asgEnable,asgDisable:asgDisable,asgLogout:asgLogout};
+  return{enable:enable,disable:disable,draw:draw,badge:badge,drawAsg:drawAsg,asgEnable:asgEnable,asgDisable:asgDisable,asgLogout:asgLogout,openExternal:openExternal,copyLink:copyLink};
 })();
 /* วาดการ์ดแจ้งเตือน + อัปเดตตัวเลขบนไอคอน ทุกครั้งที่หน้า "งานของฉัน" ถูกวาดใหม่ */
 if(typeof renderMy==='function'){var _renderMy=renderMy;renderMy=function(){_renderMy.apply(this,arguments);try{PushUI.draw();PushUI.badge()}catch(e){}}}
