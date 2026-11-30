@@ -268,6 +268,20 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 .tpop-h{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 12px;margin-bottom:6px;background:var(--bg)}
 .tfl{padding:10px 6px;border-radius:14px;border:2px solid transparent;background:var(--mist);text-align:center;cursor:pointer}
 .tfl.on{border-color:var(--blue);background:var(--card)}
+/* กล่องสรุปหน้า "งานของฉัน": พื้นอ่อนตามความหมายเมื่อมีจำนวน | ที่เลือกอยู่ = พื้นสีเต็ม ตัวขาว | 0 = สีเทา */
+.ms{--c:var(--ink);--bg:var(--mist);display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px 9px;border:0;background:var(--bg);transition:background .15s,color .15s,transform .1s}
+.ms:active{transform:scale(.97)}
+.ms b{font-size:22px;line-height:1.1;font-weight:700;color:var(--c)}
+.ms span{font-size:12px;line-height:1.25;color:var(--txt);white-space:nowrap}
+.ms-open{--c:#C77700;--bg:rgba(242,154,31,.13)}
+.ms-late{--c:#D93A3F;--bg:rgba(229,72,77,.11)}
+.ms-done{--c:#13805C;--bg:rgba(31,169,122,.12)}
+.ms.zero{--bg:var(--mist)}.ms.zero b{color:var(--txt);opacity:.5}
+.ms.on,.ms.on.zero{background:var(--c);box-shadow:0 6px 14px -8px var(--c)}
+.ms-all.on{--c:var(--blue)}
+.ms.on b,.ms.on span{color:#fff;opacity:1}
+.ms:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ms-open{--c:#FFB84D}:root:not([data-theme=light]) .ms-late{--c:#FF8A8E}:root:not([data-theme=light]) .ms-done{--c:#5FE0B2}:root:not([data-theme=light]) .ms.on b,:root:not([data-theme=light]) .ms.on span{color:#13213A}}
 
 /* ===== กล่อง "งานของครู" ===== */
 .tp-card{display:flex;gap:16px;align-items:center;padding:16px;border-radius:22px;background:linear-gradient(135deg,var(--mist),var(--card));border:1px solid var(--line)}
@@ -1692,12 +1706,12 @@ function renderMy(){
   const s=tStats(t),late=s.open.filter(j=>new Date(j.dueDate+'T00:00:00')<today);
   const fl=myFlt==='open'?s.open:myFlt==='late'?late:myFlt==='done'?s.m.filter(j=>j.status==='completed'):s.m;
   const rank=j=>j.status==='completed'?1:0,list=[...fl].sort((a,b)=>rank(a)-rank(b)||a.dueDate.localeCompare(b.dueDate));
-  const sb=(k,l,v,c)=>`<button type="button" onclick="myFlt='${k}';renderMy()" class="tfl ${myFlt===k?'on':''}" aria-pressed="${myFlt===k}"><span class="block text-xs">${l}</span><b class="block text-lg" style="color:${c}">${v}</b></button>`;
+  const sb=(k,l,v)=>`<button type="button" onclick="myFlt='${k}';renderMy()" class="tfl ms ms-${k}${v?'':' zero'}${myFlt===k?' on':''}" aria-pressed="${myFlt===k}"><b>${v}</b><span>${l}</span></button>`;
   const empty=s.m.length?(myFlt==='open'?'ไม่มีงานค้างแล้ว':'ไม่มีงานในหมวดนี้'):'ยังไม่มีงานที่มอบหมายให้คุณ';
   box.innerHTML=`<div class="card p-4 mb-4">
     <div class="flex items-center gap-3"><span class="tile !w-14 !h-14 font-bold" style="${tbgFlat(t)}">${esc(t.initials)}</span><div class="min-w-0 flex-1"><h3 class="text-lg font-bold leading-snug" style="color:var(--ink)">${esc(t.name)}</h3><p class="text-sm">${esc(t.subject)}</p></div><button type="button" class="btn2 !py-1.5 !px-3 !text-xs shrink-0" onclick="logoutMe()">เปลี่ยนผู้ใช้</button></div>
-    <div class="grid grid-cols-4 gap-2 mt-4">${sb('all','ทั้งหมด',s.m.length,'var(--ink)')}${sb('open','ค้างส่ง',s.open.length,'var(--orange)')}${sb('late','เลยกำหนด',late.length,'#E5484D')}${sb('done','เสร็จแล้ว',s.done,'var(--ok)')}</div>
-    <div class="mt-4"><div class="flex justify-between text-xs font-semibold mb-1"><span>ความคืบหน้า</span><span style="color:var(--ok)">${s.pc}%</span></div><div class="h-2.5 rounded-full" style="background:var(--mist)"><div class="h-full rounded-full" style="width:${s.pc}%;background:var(--orange)"></div></div></div></div>
+    <div class="grid grid-cols-4 gap-2 mt-4">${sb('all','ทั้งหมด',s.m.length)}${sb('open','ค้างส่ง',s.open.length)}${sb('late','เลยกำหนด',late.length)}${sb('done','เสร็จแล้ว',s.done)}</div>
+    <div class="mt-4"><div class="flex justify-between text-xs font-semibold mb-1"><span>ความคืบหน้า</span><span style="color:var(--ok)">${s.pc}% <small style="font-weight:400;color:var(--txt)">(เสร็จ ${s.done} จาก ${s.m.length} งาน)</small></span></div><div class="h-2.5 rounded-full" style="background:var(--mist)"><div class="h-full rounded-full" style="width:${s.pc}%;background:var(--ok)"></div></div></div></div>
     <div class="grid min-[900px]:grid-cols-2 gap-4">${list.length?list.map(j=>taskRow(j,true)).join(''):`<div class="min-[900px]:col-span-2 card p-10 text-center text-sm">${empty}</div>`}</div>`;
 }
 
