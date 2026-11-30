@@ -412,6 +412,31 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 .pin-in{font-size:24px;font-weight:700;letter-spacing:.5em;padding:12px 14px 12px calc(14px + .5em);border:1.5px solid var(--line);border-radius:14px;text-align:center;color:var(--ink)}
 .pin-in:focus{border-color:var(--blue)}
 .pin-in:disabled{opacity:.5}
+#plog{position:fixed;inset:0;z-index:170;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,26,46,.55);backdrop-filter:blur(4px)}
+#plog .sw-box{transform:none;width:min(520px,100%);text-align:left;padding:22px 18px 18px;display:flex;flex-direction:column;max-height:min(90vh,780px)}
+.unv-log{display:block;width:100%;margin-top:12px;text-align:left;border:1px solid var(--line);background:var(--mist);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit}
+.unv-log span{display:block;font-size:12px;font-weight:400;color:var(--txt);margin-top:2px}
+.unv-log:hover{border-color:var(--blue)}
+.pl-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.pl-sum div{background:var(--mist);border-radius:14px;padding:10px;text-align:center}
+.pl-sum b{display:block;font-size:22px;color:var(--ink);line-height:1.2}
+.pl-sum span{display:block;font-size:11px;line-height:1.35;margin-top:2px}
+.pl-warn{margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--peach);color:var(--ink);font-size:13px;line-height:1.5}
+.pl-tabs{grid-template-columns:repeat(2,1fr)}
+.pl-row{display:flex;align-items:flex-start;gap:10px;padding:10px 12px 10px 10px;border-radius:16px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--st)}
+.pl-row.ok{--st:var(--ok)}.pl-row.part{--st:#F29A1F}.pl-row.skip{--st:#E5484D}
+.pl-body{flex:1;min-width:0}
+.pl-list{padding-right:2px;grid-template-columns:minmax(0,1fr)}
+.pl-ic{font-size:20px;line-height:1.3;flex-shrink:0}
+.pl-top{display:flex;align-items:baseline;gap:8px}
+.pl-top b{font-size:13px;color:var(--ink)}
+.pl-top small{font-size:11px}
+.pl-tt{display:block;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-f,.pl-d{display:block;font-size:12px;line-height:1.5;margin-top:3px}
+.pl-f{color:#C93338}
+.pl-n{flex-shrink:0;font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.pl-n.ok{background:rgba(31,169,122,.15);color:#13805C}.pl-n.part{background:rgba(242,154,31,.18);color:#A85F00}.pl-n.skip{background:rgba(229,72,77,.14);color:#C93338}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pl-f{color:#FF8A8E}:root:not([data-theme=light]) .pl-n.ok{color:#5FE0B2}:root:not([data-theme=light]) .pl-n.part{color:#FFB84D}:root:not([data-theme=light]) .pl-n.skip{color:#FF8A8E}}
 #news{position:fixed;inset:0;z-index:160;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,26,46,.55);backdrop-filter:blur(4px);opacity:0;transition:opacity .25s}
 #news.on{opacity:1}
 #news .sw-box{text-align:left;width:min(440px,100%);padding:24px 20px 18px;display:flex;flex-direction:column;max-height:min(88vh,720px)}
@@ -1505,7 +1530,7 @@ function showUnverified(d){
     `<div class="unv-leg"><span><i style="background:var(--ok)"></i>ยืนยันแล้ว <b style="color:var(--ok)">${okN}</b></span><span><i style="background:#E5484D"></i>ยังไม่ยืนยัน <b style="color:#E5484D">${list.length}</b></span>${hasPush?`<span>🔔 เปิดแจ้งเตือนแล้ว <b style="color:var(--ink)">${pushN}</b>/${all.length}</span>`:''}</div></div>`+
     `<div class="unv-tabs${hasPush?' t4':''}" role="tablist"><button type="button" class="unv-tab" role="tab" data-t="no">ยังไม่ยืนยัน<b>${list.length}</b></button><button type="button" class="unv-tab" role="tab" data-t="ok">ยืนยันแล้ว<b>${okN}</b></button>${hasPush?`<button type="button" class="unv-tab" role="tab" data-t="push">ไม่แจ้งเตือน<b>${noPush.length}</b></button>`:''}<button type="button" class="unv-tab" role="tab" data-t="all">ทั้งหมด<b>${all.length}</b></button></div>`+
     `<input type="search" class="unv-q" placeholder="ค้นหาชื่อหรือกลุ่มสาระ" aria-label="ค้นหาครู" autocomplete="off"><div class="unv-list" role="list"></div>`+
-    `<div class="sw-b"><button type="button" class="sw-no unv-cp">คัดลอกข้อความ</button><button type="button" class="sw-ok unv-ok">ปิด</button></div></div>`;
+    `${hasPush?'<button type="button" class="unv-log">📨 ประวัติการส่งแจ้งเตือน<span>ดูว่าส่งถึงใครบ้าง ใครไม่ได้รับ เพราะอะไร</span></button>':''}<div class="sw-b"><button type="button" class="sw-no unv-cp">คัดลอกข้อความ</button><button type="button" class="sw-ok unv-ok">ปิด</button></div></div>`;
   let tab=list.length?'no':noPush.length?'push':'all',q='',done=false;
   const box=el.querySelector('.unv-list'),tabs=[...el.querySelectorAll('.unv-tab')];
   function row(t){
@@ -1528,7 +1553,8 @@ function showUnverified(d){
     document.body.style.overflow=document.querySelector('#tab-assign:not(.hidden),#regModal:not(.hidden),#teacherModal:not(.hidden),#taskModal:not(.hidden),#myPin')?'hidden':''}
   el.onclick=e=>{if(e.target===el)fin()};
   el.querySelector('.unv-ok').onclick=fin;el.querySelector('.unv-x').onclick=fin;
-  const cp=el.querySelector('.unv-cp');
+  const cp=el.querySelector('.unv-cp'),lg=el.querySelector('.unv-log');
+  if(lg)lg.onclick=openPushLog;
   function curMsg(){return tab==='push'?msgPush:tab==='no'?msg:(msg||msgPush)}
   if(cp)cp.onclick=async()=>{
     const msg=curMsg();if(!msg)return;
@@ -1537,6 +1563,50 @@ function showUnverified(d){
   };
   draw();document.addEventListener('keydown',key,true);document.body.appendChild(el);document.body.style.overflow='hidden';
   el.querySelector('.unv-ok').focus();
+}
+/* ===== แอดมิน: ประวัติการส่งแจ้งเตือน (ชีต PushLog) ===== */
+async function openPushLog(){
+  let r;
+  try{r=await withAdmin(tok=>{const b=busy('กำลังโหลดประวัติ…');return gs('api_pushLog',tok).finally(()=>b.done())})}
+  catch(e){const m=errMsg(e);swal({icon:'error',title:'โหลดประวัติไม่สำเร็จ',text:/ไม่รู้จักคำสั่ง/.test(m)?'ต้อง Deploy Apps Script (Code.gs) เวอร์ชันใหม่ก่อน':m});return}
+  if(r.cancel)return;
+  showPushLog(r.v||{});
+}
+function showPushLog(d){
+  const items=d.items||[],sm=d.summary||{},pct=sm.total?Math.round(sm.sent*100/sm.total):0,el=document.createElement('div');
+  const bad=i=>!i.total||i.sent<i.total||!!i.failed||/ไม่ได้รับ/.test(i.detail);
+  const badN=items.filter(bad).length;
+  const when=ms=>{if(!ms)return'';const t=new Date(ms),n=new Date(),hm=t.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+    if(t.toDateString()===n.toDateString())return'วันนี้ '+hm;if(t.toDateString()===new Date(n-864e5).toDateString())return'เมื่อวาน '+hm;
+    return t.toLocaleDateString('th-TH',{day:'numeric',month:'short'})+' '+hm};
+  const ic={new:'📝',edit:'✏️',ack:'✅',proof:'📎',daily:'⏰',test:'🧪'};
+  el.id='plog';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','plogT');
+  el.innerHTML=`<div class="sw-box"><div class="unv-hd"><div><h2 class="sw-t" id="plogT">ประวัติการส่งแจ้งเตือน</h2><p>“สำเร็จ” = Firebase รับไปส่งแล้ว (ถ้าครูปิดสิทธิ์หรือเครื่องประหยัดแบต อาจไม่เด้ง)</p></div><button type="button" class="unv-x" aria-label="ปิด">×</button></div>`+
+    `<div class="pl-sum"><div><b>${sm.rounds||0}</b><span>ครั้งที่ส่ง (7 วัน)</span></div><div><b style="color:${sm.total&&pct<100?'#C93338':'var(--ok)'}">${sm.total?pct+'%':'–'}</b><span>ส่งถึงเครื่องสำเร็จ ${sm.sent||0}/${sm.total||0}</span></div><div><b>${d.devices||0}</b><span>เครื่องที่ลงทะเบียน</span></div></div>`+
+    (sm.skipped?`<div class="pl-warn">มี ${sm.skipped} ครั้งใน 7 วันที่ไม่ได้ส่งเลย เพราะผู้รับยังไม่เปิดแจ้งเตือน</div>`:'')+
+    `<div class="unv-tabs pl-tabs" role="tablist"><button type="button" class="unv-tab" role="tab" data-t="all">ทั้งหมด<b>${items.length}</b></button><button type="button" class="unv-tab" role="tab" data-t="bad">มีคนไม่ได้รับ<b>${badN}</b></button></div>`+
+    `<div class="unv-list pl-list" role="list"></div><div class="sw-b"><button type="button" class="sw-ok pl-ok">ปิด</button></div></div>`;
+  let tab='all',done=false;
+  const box=el.querySelector('.pl-list'),tabs=[...el.querySelectorAll('.unv-tab')];
+  function row(i){
+    const st=!i.total?'skip':(i.sent<i.total||/ไม่ได้รับ/.test(i.detail))?'part':'ok';
+    const badge=st==='skip'?'<span class="pl-n skip">ไม่ได้ส่ง</span>':`<span class="pl-n ${st}">${i.sent}/${i.total} เครื่อง</span>`;
+    const lines=[i.failed?'<span class="pl-f">✗ '+esc(i.failed)+'</span>':'',i.detail?'<span class="pl-d">'+esc(i.detail)+'</span>':''].join('');
+    return `<div class="pl-row ${st}" role="listitem"><span class="pl-ic" aria-hidden="true">${ic[i.kind]||'🔔'}</span><span class="pl-body"><span class="pl-top"><b>${esc(i.label)}</b><small>${esc(when(i.at))}</small></span><span class="pl-tt">${esc(i.title||'-')}</span>${lines}</span>${badge}</div>`;
+  }
+  function draw(){
+    tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab?'true':'false'));
+    const rows=tab==='bad'?items.filter(bad):items;
+    box.innerHTML=rows.length?rows.map(row).join(''):`<p class="unv-empty">${tab==='bad'?'ทุกครั้งส่งถึงผู้รับครบ 🎉':'ยังไม่มีประวัติการส่ง (เริ่มบันทึกหลัง Deploy Code.gs เวอร์ชันนี้)'}</p>`;
+    box.scrollTop=0;
+  }
+  tabs.forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
+  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();fin()}};
+  function fin(){if(done)return;done=true;window.removeEventListener('keydown',key,true);el.remove();const u=document.querySelector('#unv .unv-log');if(u)u.focus()}
+  el.onclick=e=>{if(e.target===el)fin()};
+  el.querySelector('.pl-ok').onclick=fin;el.querySelector('.unv-x').onclick=fin;
+  draw();window.addEventListener('keydown',key,true);document.body.appendChild(el);document.body.style.overflow='hidden';
+  el.querySelector('.pl-ok').focus();
 }
 function logoutMe(){
   const a=getAuth();
@@ -1745,7 +1815,7 @@ var EduNews=(function(){
   function seen(){try{return localStorage.getItem(KEY)===NEWS.id}catch(e){return false}}
   function mark(){try{localStorage.setItem(KEY,NEWS.id)}catch(e){}}
   function e2(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
-  function busyUI(){return !!document.querySelector('#swal,#swBusy,#myPin,#asgPin,#unv,#news,#installHelp:not(.hidden)')}
+  function busyUI(){return !!document.querySelector('#swal,#swBusy,#myPin,#asgPin,#unv,#plog,#news,#installHelp:not(.hidden)')}
   function show(){
     if(document.getElementById('news'))return;
     var el=document.createElement('div'),prevOv=document.body.style.overflow;
