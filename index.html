@@ -412,6 +412,19 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 .pin-in{font-size:24px;font-weight:700;letter-spacing:.5em;padding:12px 14px 12px calc(14px + .5em);border:1.5px solid var(--line);border-radius:14px;text-align:center;color:var(--ink)}
 .pin-in:focus{border-color:var(--blue)}
 .pin-in:disabled{opacity:.5}
+#news{position:fixed;inset:0;z-index:160;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,26,46,.55);backdrop-filter:blur(4px);opacity:0;transition:opacity .25s}
+#news.on{opacity:1}
+#news .sw-box{text-align:left;width:min(440px,100%);padding:24px 20px 18px;display:flex;flex-direction:column;max-height:min(88vh,720px)}
+#news.on .sw-box{transform:none}
+.nw-hd{display:flex;align-items:center;gap:12px}
+.nw-ic{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-size:24px;background:var(--mist);flex-shrink:0}
+.nw-tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--orange);color:#fff;margin-bottom:4px}
+.nw-list{list-style:none;margin:16px 0 0;padding:0 4px 0 0;display:grid;gap:10px;overflow-y:auto;overscroll-behavior:contain}
+.nw-list li{display:flex;gap:12px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.nw-list .e{font-size:22px;line-height:1.2;flex-shrink:0}
+.nw-list b{display:block;color:var(--ink);font-size:14px;line-height:1.4}
+.nw-list span{display:block;font-size:13px;line-height:1.55;margin-top:2px}
+@media (prefers-reduced-motion:reduce){#news{transition:none}}
 #unv{position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,26,46,.55);backdrop-filter:blur(4px)}
 #unv .sw-box{transform:none;width:min(480px,100%);text-align:left;padding:22px 18px 18px;display:flex;flex-direction:column;max-height:min(90vh,760px)}
 .unv-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -1657,7 +1670,7 @@ function toast(m){
 }
 window.onload=()=>{
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('myPin')){if(!pinBusy)cancelPin();return}if(!$('regModal').classList.contains('hidden'))closeReg();else if(!$('teacherModal').classList.contains('hidden'))closeTeacher();else if(!$('taskModal').classList.contains('hidden'))closeTask();else closeAssign()}});
-  Promise.all([initApp(),new Promise(r=>setTimeout(r,1500))]).then(()=>{const sp=$('splash');sp.classList.add('out');setTimeout(()=>sp.remove(),600)});
+  Promise.all([initApp(),new Promise(r=>setTimeout(r,1500))]).then(()=>{const sp=$('splash');sp.classList.add('out');setTimeout(()=>sp.remove(),600);setTimeout(()=>{try{EduNews.auto()}catch(e){}},900)});
 };
 </script>
 <script>
@@ -1712,6 +1725,49 @@ var EduInstall=(function(){
     window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
   }
   return{go:go,closeHelp:closeHelp,dismiss:function(){try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}hideBar()}};
+})();
+</script>
+<script>
+/* กล่อง "มีอะไรใหม่" – แสดงครั้งเดียวต่อเครื่องเมื่อเปิดแอป กดปิดแล้วไม่ขึ้นอีก
+ * เมื่อมีอัปเดตใหม่: เปลี่ยน id (เช่น วันที่) และแก้รายการ items → ทุกเครื่องจะเห็นกล่องอีกครั้ง 1 ครั้ง */
+var EduNews=(function(){
+  var NEWS={
+    id:'2026-11-30',
+    title:'อัปเดตใหม่ EduTask',
+    date:'30 พ.ย. 2569',
+    items:[
+      {e:'🔔',t:'แจ้งเตือนงานใหม่บนมือถือ',d:'เมนู "งานของฉัน" → ใส่ PIN → กด "เปิดแจ้งเตือน" แล้วเลือก อนุญาต จะรู้ทันทีเมื่อมีงานมอบหมายให้คุณ แม้ไม่ได้เปิดแอป'},
+      {e:'💬',t:'เปิดจาก LINE ต้องเปิดใน Chrome / Safari ก่อน',d:'เบราว์เซอร์ใน LINE รับแจ้งเตือนไม่ได้ ตอนนี้มีปุ่ม "เปิดใน Chrome / Safari" ให้กดได้ทันทีในหน้า "งานของฉัน"'},
+      {e:'📱',t:'iPhone: ติดตั้งลงหน้าจอโฮมก่อน',d:'เปิดด้วย Safari → แชร์ → เพิ่มไปยังหน้าจอโฮม แล้วเปิดจากไอคอน EduTask จึงจะรับแจ้งเตือนได้'}
+    ]
+  };
+  var KEY='edutask_news_seen';
+  function seen(){try{return localStorage.getItem(KEY)===NEWS.id}catch(e){return false}}
+  function mark(){try{localStorage.setItem(KEY,NEWS.id)}catch(e){}}
+  function e2(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+  function busyUI(){return !!document.querySelector('#swal,#swBusy,#myPin,#asgPin,#unv,#news,#installHelp:not(.hidden)')}
+  function show(){
+    if(document.getElementById('news'))return;
+    var el=document.createElement('div'),prevOv=document.body.style.overflow;
+    el.id='news';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','newsT');
+    el.innerHTML='<div class="sw-box"><div class="nw-hd"><span class="nw-ic" aria-hidden="true">✨</span><div><span class="nw-tag">'+e2(NEWS.date)+'</span><h2 class="sw-t" id="newsT">'+e2(NEWS.title)+'</h2></div></div>'+
+      '<ul class="nw-list">'+NEWS.items.map(function(i){return '<li><span class="e" aria-hidden="true">'+i.e+'</span><div><b>'+e2(i.t)+'</b><span>'+e2(i.d)+'</span></div></li>'}).join('')+'</ul>'+
+      '<div class="sw-b"><button type="button" class="sw-ok nw-ok">รับทราบ ไม่ต้องแสดงอีก</button></div></div>';
+    function close(){mark();document.removeEventListener('keydown',key,true);el.classList.remove('on');setTimeout(function(){el.remove()},250);document.body.style.overflow=prevOv}
+    function key(ev){if(ev.key==='Escape'){ev.preventDefault();ev.stopImmediatePropagation();close()}}
+    el.querySelector('.nw-ok').onclick=close;
+    el.onclick=function(ev){if(ev.target===el)close()};
+    document.addEventListener('keydown',key,true);
+    document.body.appendChild(el);document.body.style.overflow='hidden';
+    requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('on')})});
+    el.querySelector('.nw-ok').focus();
+  }
+  /* เรียกหลังหน้าโหลดเสร็จ: ถ้ามีหน้าต่างอื่นเปิดอยู่ (เช่น ใส่ PIN) รอจนปิดก่อน */
+  function auto(){
+    if(seen()||!NEWS.items.length)return;
+    var n=0;(function tryShow(){if(seen())return;if(busyUI()){if(++n<60)setTimeout(tryShow,2000);return}show()})();
+  }
+  return{auto:auto,show:show};
 })();
 </script>
 <script>
