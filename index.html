@@ -321,6 +321,18 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 .trw-bar{position:absolute;left:0;top:0;bottom:0;width:5px}
 .trw h3{font-size:15px;font-weight:700;color:var(--ink);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .trw .chev{color:#9AA9C4;flex-shrink:0}
+.trw{align-items:flex-start}
+.trw-ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex-shrink:0;margin-top:1px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.trw-ic svg{width:21px;height:21px}
+.trw .chev{align-self:center}
+.trw-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.trw-tags .pill{gap:4px;padding:2px 9px 2px 7px;font-size:11.5px;line-height:1.5}
+.trw-tags .pill svg{width:13px;height:13px;flex-shrink:0}
+.trw-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.trw-due{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;min-width:0;color:var(--txt)}
+.trw-due svg{width:15px;height:15px;flex-shrink:0;color:var(--dc)}
+.trw-due b{color:var(--dc);font-weight:700}
+.trw-av{display:flex;flex-shrink:0}
 @media(hover:none){.trw:hover{transform:none;box-shadow:0 6px 18px -8px rgba(30,58,110,.18)}}
 #taskDetail article.card:hover{transform:none;box-shadow:0 6px 18px -8px rgba(30,58,110,.18)}
 #taskDetail h3,#taskDetail article p.text-sm{-webkit-line-clamp:unset !important;display:block !important;overflow:visible !important;min-height:0 !important}
@@ -1362,19 +1374,28 @@ function taskRow(t,mine){
   const bar=done?'#1FA97A':({normal:'#3E9BEA',urgent:'#F29A1F',very_urgent:'#E5484D'}[t.urgency]||'#3E9BEA');
   const ts=(t.teacherIds||[]).map(id=>TEACHERS.find(a=>a.id===id)).filter(Boolean);
   const ak=t.acks||{},ids=t.teacherIds||[],nAck=ids.filter(i=>ak[i]).length,allAck=ids.length>0&&nAck===ids.length;
+  const I=(p,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||2.2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const P={ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',sync:'<path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v5h-5"/>',
+    flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',flame:'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2.3 1.2 1 2 2 2.2C11 8.5 11 5.5 12 3z"/>',
+    ack:'<path d="M2.5 12.5l4 4 7-8M11 15.5l1.5 1.5 9-10"/>',bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/>',clip:'<path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/>',
+    cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>'};
+  const stI=done?P.ok:t.status==='in_progress'?P.sync:P.clock;
+  const urI=t.urgency==='very_urgent'||t.urgency==='urgent'?P.flame:P.flag;
+  const pl=(c,ic,txt)=>`<span class="pill" style="background:${c[0]};color:${c[1]}">${I(ic)}${txt}</span>`;
   const ackPill=mine&&me
-    ?(ak[me]?'':`<span class="pill" style="background:#F29A1F22;color:#B86E00">รอรับทราบ</span>`)
-    :`<span class="pill" style="background:${allAck?'#1FA97A1A':'#F29A1F1A'};color:${allAck?'var(--ok)':'#B86E00'}">${allAck?'✓ ':''}รับทราบ ${nAck}/${ids.length}</span>`;
+    ?(ak[me]?'':pl(['#F29A1F22','#B86E00'],P.bell,'รอรับทราบ'))
+    :pl(allAck?['#1FA97A1A','var(--ok)']:['#F29A1F1A','#B86E00'],allAck?P.ack:P.bell,`รับทราบ ${nAck}/${ids.length}`);
   const np=mine&&me?((t.proofs||{})[me]||[]).length:Object.values(t.proofs||{}).reduce((a,l)=>a+(l||[]).length,0),
-    proofPill=np?`<span class="pill" style="background:#3E9BEA1A;color:#1F6FB5">📎 หลักฐาน ${np}</span>`:'';
-  const bub='width:40px;height:40px;border-radius:50%;font-size:13px;font-weight:700;display:grid;place-items:center;border:2px solid var(--card);flex-shrink:0';
-  const av=ts.slice(0,3).map((x,i)=>`<span title="${esc(x.name)}" style="${bub};color:#fff;margin-left:${i?-12:0}px;${tbg(x)}">${esc(x.initials)}</span>`).join('')+(ts.length>3?`<span style="${bub};background:var(--mist);color:var(--blue);margin-left:-12px">+${ts.length-3}</span>`:'');
+    proofPill=np?pl(['#3E9BEA1A','#1F6FB5'],P.clip,`หลักฐาน ${np}`):'';
+  const bub='width:30px;height:30px;border-radius:50%;font-size:11px;font-weight:700;display:grid;place-items:center;border:2px solid var(--card);flex-shrink:0';
+  const av=ts.slice(0,3).map((x,i)=>`<span title="${esc(x.name)}" style="${bub};color:#fff;margin-left:${i?-9:0}px;${tbg(x)}">${esc(x.initials)}</span>`).join('')+(ts.length>3?`<span style="${bub};background:var(--mist);color:var(--blue);margin-left:-9px">+${ts.length-3}</span>`:'');
   return `<div class="card trw" role="button" tabindex="0" aria-label="ดูรายละเอียด ${esc(t.title)}" onclick="openTask(${t.id}${mine?',true':''})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTask(${t.id}${mine?',true':''})}">
   <span class="trw-bar" style="background:${bar}"></span>
+  <span class="trw-ic" style="--c:${sc.c}" title="${sc.l}">${I(stI,2)}</span>
   <div class="min-w-0 flex-1">
-    <div class="flex items-center gap-1.5 mb-1.5 flex-wrap"><span class="pill" style="background:${sc.c}1A;color:${sc.c}"><i style="width:7px;height:7px;border-radius:50%;background:${sc.c}"></i>${sc.l}</span><span class="pill" style="background:${u[1]}1A;color:${u[1]}">${u[0]}</span>${ackPill}${proofPill}</div>
-    <h3 class="${done?'line-through opacity-50':''}">${esc(t.title)}</h3>
-    <div class="flex items-center justify-between gap-2 mt-2"><span class="text-xs min-w-0">กำหนดส่ง <b style="color:${dc}">${fmtDate(t.dueDate)}${dl}</b></span><div class="flex shrink-0">${av}</div></div>
+    <h3>${esc(t.title)}</h3>
+    <div class="trw-tags">${pl([sc.c+'1A',sc.c],stI,sc.l)}${pl([u[1]+'1A',u[1]],urI,u[0])}${ackPill}${proofPill}</div>
+    <div class="trw-ft"><span class="trw-due" style="--dc:${dc}">${I(P.cal,2)}<span>กำหนดส่ง <b>${fmtDate(t.dueDate)}${dl}</b></span></span><div class="trw-av">${av}</div></div>
   </div>
   <svg class="chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>`;
 }
