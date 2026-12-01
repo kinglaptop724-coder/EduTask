@@ -400,13 +400,22 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 /* ===== แจ้งเตือนมือถือ ===== */
 #pushCard:empty{display:none}
 .pc{display:flex;align-items:center;gap:12px;padding:14px;margin-bottom:16px;border-radius:20px;background:var(--mist);border:1px solid var(--line)}
-.pc .em{font-size:26px;line-height:1;flex-shrink:0}
+.pc .em{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex-shrink:0;background:rgba(46,95,191,.12);color:var(--blue)}
+.pc .em svg{width:22px;height:22px}
+.pc .em.off{background:rgba(242,154,31,.16);color:#C77700}
+.pc.warn .em{background:rgba(242,154,31,.22);color:#B86E00}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pc .em{color:#8FB4FF}:root:not([data-theme=light]) .pc .em.off,:root:not([data-theme=light]) .pc.warn .em{color:#FFB84D}}
+:root[data-theme=dark] .pc .em{color:#8FB4FF}:root[data-theme=dark] .pc .em.off,:root[data-theme=dark] .pc.warn .em{color:#FFB84D}
+.ms-i{display:grid;place-items:center;color:var(--c);margin-bottom:1px}
+.ms-i svg{width:17px;height:17px}
+.ms.zero .ms-i{color:var(--txt);opacity:.5}
+.ms.on .ms-i{color:#fff;opacity:1}
 .pc .tx{flex:1;min-width:0;line-height:1.4}
 .pc b{display:block;color:var(--ink);font-size:14px}
 .pc .s{display:block;font-size:12px}
 .pc .btn,.pc .btn2{padding:9px 16px;white-space:nowrap;font-size:13px;flex-shrink:0}
 .pc.warn{background:var(--peach);border-color:rgba(242,154,31,.45)}
-@media(max-width:420px){.pc{flex-wrap:wrap}.pc .tx{flex:1 1 calc(100% - 50px)}.pc .btn,.pc .btn2{margin-left:38px}}
+@media(max-width:420px){.pc{flex-wrap:wrap}.pc .tx{flex:1 1 calc(100% - 56px)}.pc .btn,.pc .btn2{margin-left:52px}}
 .pn{margin:-6px 0 16px;padding:10px 12px;border-radius:14px;background:var(--peach);color:var(--ink);font-size:13px;line-height:1.6}
 
 /* ===== แจ้งเตือนงานใหม่ (มุมขวาบน) ===== */
@@ -588,7 +597,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
   <nav>
     <button class="nv on" id="nav-tab-list" onclick="switchTab('tab-list')"><i class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></i>งานทั้งหมด</button>
     <button class="nv" id="nav-tab-dashboard" onclick="switchTab('tab-dashboard')"><i class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></i>แดชบอร์ด</button>
-    <button class="nv" id="nav-tab-teachers" onclick="switchTab('tab-teachers')"><i class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></i>งานรายบุคคล</button>
+    <button class="nv" id="nav-tab-teachers" onclick="switchTab('tab-teachers')"><i class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></i><span class="nv-l">งานรายบุคคล</span><span class="nv-s">รายบุคคล</span></button>
     <button class="nv" id="nav-tab-my" onclick="switchTab('tab-my')"><i class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 11l2 2 4-4"/></svg></i>งานของฉัน</button>
     <button class="nv" id="nav-tab-done" onclick="switchTab('tab-done')"><i class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></i><span class="nv-l">งานที่เสร็จสิ้น</span><span class="nv-s">เสร็จสิ้น</span></button>
   </nav>
@@ -1727,10 +1736,10 @@ function renderMy(){
   const s=tStats(t),late=s.open.filter(j=>new Date(j.dueDate+'T00:00:00')<today);
   const fl=myFlt==='open'?s.open:myFlt==='late'?late:myFlt==='done'?s.m.filter(j=>j.status==='completed'):s.m;
   const rank=j=>j.status==='completed'?1:0,list=[...fl].sort((a,b)=>rank(a)-rank(b)||a.dueDate.localeCompare(b.dueDate));
-  const sb=(k,l,v)=>`<button type="button" onclick="myFlt='${k}';renderMy()" class="tfl ms ms-${k}${v?'':' zero'}${myFlt===k?' on':''}" aria-pressed="${myFlt===k}"><b>${v}</b><span>${l}</span></button>`;
+  const sb=(k,l,v)=>`<button type="button" onclick="myFlt='${k}';renderMy()" class="tfl ms ms-${k}${v?'':' zero'}${myFlt===k?' on':''}" aria-pressed="${myFlt===k}"><i class="ms-i">${{all:IC.list,open:IC.clock,late:IC.alert,done:IC.check}[k]}</i><b>${v}</b><span>${l}</span></button>`;
   const empty=s.m.length?(myFlt==='open'?'ไม่มีงานค้างแล้ว':'ไม่มีงานในหมวดนี้'):'ยังไม่มีงานที่มอบหมายให้คุณ';
   box.innerHTML=`<div class="card p-4 mb-4">
-    <div class="flex items-center gap-3"><span class="tile !w-14 !h-14 font-bold" style="${tbgFlat(t)}">${esc(t.initials)}</span><div class="min-w-0 flex-1"><h3 class="text-lg font-bold leading-snug" style="color:var(--ink)">${esc(t.name)}</h3><p class="text-sm">${esc(t.subject)}</p></div><button type="button" class="btn2 !py-1.5 !px-3 !text-xs shrink-0" onclick="logoutMe()">เปลี่ยนผู้ใช้</button></div>
+    <div class="flex items-center gap-3"><span class="tile !w-14 !h-14 font-bold" style="${tbgFlat(t)}">${esc(t.initials)}</span><div class="min-w-0 flex-1"><h3 class="text-lg font-bold leading-snug" style="color:var(--ink)">${esc(t.name)}</h3><p class="text-sm">${esc(t.subject)}</p></div><button type="button" class="btn2 !py-1.5 !px-3 !text-xs shrink-0 inline-flex items-center gap-1.5" onclick="logoutMe()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg>เปลี่ยนผู้ใช้</button></div>
     <div class="grid grid-cols-4 gap-2 mt-4">${sb('all','ทั้งหมด',s.m.length)}${sb('open','ค้างส่ง',s.open.length)}${sb('late','เลยกำหนด',late.length)}${sb('done','เสร็จแล้ว',s.done)}</div>
     <div class="mt-4"><div class="flex justify-between text-xs font-semibold mb-1"><span>ความคืบหน้า</span><span style="color:var(--ok)">${s.pc}% <small style="font-weight:400;color:var(--txt)">(เสร็จ ${s.done} จาก ${s.m.length} งาน)</small></span></div><div class="h-2.5 rounded-full" style="background:var(--mist)"><div class="h-full rounded-full" style="width:${s.pc}%;background:var(--ok)"></div></div></div></div>
     <div class="grid min-[900px]:grid-cols-2 gap-4">${list.length?list.map(j=>taskRow(j,true)).join(''):`<div class="min-[900px]:col-span-2 card p-10 text-center text-sm">${empty}</div>`}</div>`;
@@ -1909,16 +1918,18 @@ var PushUI=(function(){
   var supported=('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window)&&/^https?:$/.test(location.protocol);
   var isLine=/Line\//i.test(ua),inApp=isLine||/FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|; wv\)/i.test(ua);
   /* การ์ดเมื่อรับแจ้งเตือนไม่ได้ – บอกเหตุผลและวิธีแก้ แทนการซ่อนการ์ดเงียบ ๆ (title = หัวเรื่องของการ์ด) */
+  var _pi=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
+  var PI={bell:_pi('<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/>'),off:_pi('<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/><path d="M4 4l16 16"/>'),warn:_pi('<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4M12 17.2v.01"/>')};
   function blockedCard(title){
     if(inApp){
       var app=isLine?'LINE':'แอปนี้';
-      return '<div class="pc warn"><span class="em">⚠️</span><div class="tx"><b>'+title+' – ต้องเปิดด้วย '+(isIOS?'Safari':'Chrome')+'</b><span class="s">ตอนนี้เปิดอยู่ในเบราว์เซอร์ของ '+app+' ซึ่งรับแจ้งเตือนไม่ได้ '+
+      return '<div class="pc warn"><span class="em">'+PI.warn+'</span><div class="tx"><b>'+title+' – ต้องเปิดด้วย '+(isIOS?'Safari':'Chrome')+'</b><span class="s">ตอนนี้เปิดอยู่ในเบราว์เซอร์ของ '+app+' ซึ่งรับแจ้งเตือนไม่ได้ '+
         (isLine?'กดปุ่ม "เปิดใน '+(isIOS?'Safari':'Chrome')+'"':'แตะเมนู ⋮ หรือ ⋯ แล้วเลือก "เปิดในเบราว์เซอร์"')+(isIOS?' แล้วติดตั้งลงหน้าจอโฮม':'')+'</span></div>'+
         (isLine?'<button type="button" class="btn" onclick="PushUI.openExternal()">เปิดใน '+(isIOS?'Safari':'Chrome')+'</button>':'<button type="button" class="btn2" onclick="PushUI.copyLink()">คัดลอกลิงก์</button>')+'</div>';
     }
-    if(isIOS&&!standalone())return '<div class="pc"><span class="em">🔔</span><div class="tx"><b>'+title+' บน iPhone</b><span class="s">ต้องติดตั้งแอปลงหน้าจอโฮมด้วย Safari ก่อน แล้วเปิดจากไอคอนบนหน้าจอ (iOS 16.4 ขึ้นไป)</span></div><button type="button" class="btn" onclick="EduInstall.go()">วิธีติดตั้ง</button></div>';
-    if(!/^https?:$/.test(location.protocol))return '<div class="pc warn"><span class="em">⚠️</span><div class="tx"><b>'+title+'</b><span class="s">ต้องเปิดผ่านเว็บไซต์ (https) จึงจะรับแจ้งเตือนได้</span></div></div>';
-    return '<div class="pc warn"><span class="em">⚠️</span><div class="tx"><b>'+title+' – เบราว์เซอร์นี้ไม่รองรับ</b><span class="s">เปิดหน้านี้ด้วย '+(isIOS?'Safari แล้วติดตั้งลงหน้าจอโฮม':'Google Chrome')+' เพื่อรับแจ้งเตือนบนมือถือ</span></div><button type="button" class="btn2" onclick="PushUI.copyLink()">คัดลอกลิงก์</button></div>';
+    if(isIOS&&!standalone())return '<div class="pc"><span class="em">'+PI.bell+'</span><div class="tx"><b>'+title+' บน iPhone</b><span class="s">ต้องติดตั้งแอปลงหน้าจอโฮมด้วย Safari ก่อน แล้วเปิดจากไอคอนบนหน้าจอ (iOS 16.4 ขึ้นไป)</span></div><button type="button" class="btn" onclick="EduInstall.go()">วิธีติดตั้ง</button></div>';
+    if(!/^https?:$/.test(location.protocol))return '<div class="pc warn"><span class="em">'+PI.warn+'</span><div class="tx"><b>'+title+'</b><span class="s">ต้องเปิดผ่านเว็บไซต์ (https) จึงจะรับแจ้งเตือนได้</span></div></div>';
+    return '<div class="pc warn"><span class="em">'+PI.warn+'</span><div class="tx"><b>'+title+' – เบราว์เซอร์นี้ไม่รองรับ</b><span class="s">เปิดหน้านี้ด้วย '+(isIOS?'Safari แล้วติดตั้งลงหน้าจอโฮม':'Google Chrome')+' เพื่อรับแจ้งเตือนบนมือถือ</span></div><button type="button" class="btn2" onclick="PushUI.copyLink()">คัดลอกลิงก์</button></div>';
   }
   function cleanUrl(){return location.href.replace(/[?&]openExternalBrowser=1/,'').replace(/[?&]$/,'')}
   /* LINE รองรับพารามิเตอร์ openExternalBrowser=1 → เปิดลิงก์ด้วยเบราว์เซอร์หลักของเครื่อง */
@@ -1961,7 +1972,7 @@ var PushUI=(function(){
       h=blockedCard('รับแจ้งเตือนงานใหม่');
     }else{
       var s=saved(),on=Notification.permission==='granted'&&s&&s.teacherId===me;
-      h='<div class="pc"><span class="em">'+(on?'🔔':'🔕')+'</span><div class="tx"><b>แจ้งเตือนงานบนมือถือ</b><span class="s">'+
+      h='<div class="pc"><span class="em'+(on?'':' off')+'">'+(on?PI.bell:PI.off)+'</span><div class="tx"><b>แจ้งเตือนงานบนมือถือ</b><span class="s">'+
         (on?'เปิดอยู่ – จะเด้งเตือนเมื่อมีงานใหม่และเมื่อใกล้ครบกำหนด':'รับแจ้งเตือนเมื่อมีงานมอบหมายให้คุณ แม้ไม่ได้เปิดแอป')+'</span></div>'+
         (on?'<button type="button" class="btn2" onclick="PushUI.disable()"'+(busy?' disabled':'')+'>ปิด</button>'
            :'<button type="button" class="btn" onclick="PushUI.enable()"'+(busy?' disabled':'')+'>'+(busy?'กำลังเปิด…':'เปิดแจ้งเตือน')+'</button>')+'</div>';
@@ -1983,7 +1994,7 @@ var PushUI=(function(){
           h=blockedCard('แจ้งเตือนเมื่อครูรับทราบ');
         }else{
           var s=asgSaved(),on=Notification.permission==='granted'&&s&&s.asgId===id;
-          h='<div class="pc"><span class="em">'+(on?'🔔':'🔕')+'</span><div class="tx"><b>แจ้งเตือนเมื่อครูรับทราบงาน</b><span class="s">'+
+          h='<div class="pc"><span class="em'+(on?'':' off')+'">'+(on?PI.bell:PI.off)+'</span><div class="tx"><b>แจ้งเตือนเมื่อครูรับทราบงาน</b><span class="s">'+
             (on?'เปิดอยู่ – จะเด้งเตือนเมื่อครูกดรับทราบงานที่ '+esc2(nm)+' มอบหมาย':'รับแจ้งเตือนเมื่อครูกดรับทราบงานที่ '+esc2(nm)+' มอบหมาย แม้ไม่ได้เปิดแอป')+'</span></div>'+
             (on?'<button type="button" class="btn2" onclick="PushUI.asgDisable()"'+(busyA?' disabled':'')+'>ปิด</button>'
                :'<button type="button" class="btn" onclick="PushUI.asgEnable()"'+(busyA?' disabled':'')+'>'+(busyA?'กำลังเปิด…':'เปิดแจ้งเตือน')+'</button>')+'</div>';
