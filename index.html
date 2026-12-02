@@ -520,8 +520,12 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 :root[data-theme=dark] .rk-c.late b{color:#FF8A8E}:root[data-theme=dark] .rk-c.ack b{color:#FFB84D}
 #plog{position:fixed;inset:0;z-index:170;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,26,46,.55);backdrop-filter:blur(4px)}
 #plog .sw-box{transform:none;width:min(520px,100%);text-align:left;padding:22px 18px 18px;display:flex;flex-direction:column;max-height:min(90vh,780px)}
-.unv-log{display:block;width:100%;margin-top:12px;text-align:left;border:1px solid var(--line);background:var(--mist);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit}
-.unv-log span{display:block;font-size:12px;font-weight:400;color:var(--txt);margin-top:2px}
+.unv-log{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;text-align:left;border:1px solid var(--line);background:var(--mist);border-radius:14px;padding:10px 14px;color:var(--ink);cursor:pointer;font-family:inherit}
+.unv-log .ul-i{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff;flex-shrink:0;box-shadow:0 6px 12px -6px rgba(46,95,191,.7)}
+.unv-log .ul-t{display:flex;flex-direction:column;flex:1;min-width:0;font-size:12px;line-height:1.35;color:var(--txt)}
+.unv-log .ul-t b{font-size:14px;font-weight:700;color:var(--ink)}
+.unv-log .ul-go{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--card);color:var(--blue);flex-shrink:0;transition:transform .2s,background .2s,color .2s}
+.unv-log:hover .ul-go{background:var(--blue);color:#fff;transform:translateX(2px)}
 .unv-log:hover{border-color:var(--blue)}
 .pl-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
 .pl-sum div{background:var(--mist);border-radius:14px;padding:10px;text-align:center}
@@ -533,13 +537,13 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 .pl-row.ok{--st:var(--ok)}.pl-row.part{--st:#F29A1F}.pl-row.skip{--st:#E5484D}
 .pl-body{flex:1;min-width:0}
 .pl-list{padding-right:2px;grid-template-columns:minmax(0,1fr)}
-.pl-ic{font-size:20px;line-height:1.3;flex-shrink:0}
+.pl-ic{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--mist);color:var(--blue);flex-shrink:0}
 .pl-top{display:flex;align-items:baseline;gap:8px}
 .pl-top b{font-size:13px;color:var(--ink)}
 .pl-top small{font-size:11px}
 .pl-tt{display:block;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl-f,.pl-d{display:block;font-size:12px;line-height:1.5;margin-top:3px}
-.pl-f{color:#C93338}
+.pl-f{color:#C93338;display:flex;align-items:center;gap:4px}
 .pl-n{flex-shrink:0;font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;white-space:nowrap}
 .pl-n.ok{background:rgba(31,169,122,.15);color:#13805C}.pl-n.part{background:rgba(242,154,31,.18);color:#A85F00}.pl-n.skip{background:rgba(229,72,77,.14);color:#C93338}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pl-f{color:#FF8A8E}:root:not([data-theme=light]) .pl-n.ok{color:#5FE0B2}:root:not([data-theme=light]) .pl-n.part{color:#FFB84D}:root:not([data-theme=light]) .pl-n.skip{color:#FF8A8E}}
@@ -560,7 +564,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 #unv .sw-box{transform:none;width:min(480px,100%);text-align:left;padding:22px 18px 18px;display:flex;flex-direction:column;max-height:min(90vh,760px)}
 .unv-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .unv-hd p{margin:2px 0 0;font-size:13px}
-.unv-x{width:36px;height:36px;border-radius:50%;border:0;background:var(--mist);color:var(--blue);font-size:22px;line-height:1;cursor:pointer;flex-shrink:0}
+.unv-x{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:0;background:var(--mist);color:var(--blue);line-height:1;cursor:pointer;flex-shrink:0;transition:background .15s,color .15s}.unv-x:hover{background:var(--blue);color:#fff}
 .unv-sum{margin-top:14px;padding:14px;border-radius:18px;background:var(--mist)}
 .unv-sum-t{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .unv-pct{font-size:28px;font-weight:800;color:var(--ink);line-height:1}
@@ -591,7 +595,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 .unv-badge.ok{background:rgba(31,169,122,.15);color:#13805C}
 .unv-badge.no{background:rgba(229,72,77,.14);color:#C93338}
 .unv-open{font-size:11px;font-weight:600;color:#B86E00}
-.unv-push{font-size:11px;font-weight:600;white-space:nowrap}
+.unv-push{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;white-space:nowrap}.ni{flex-shrink:0}.unv-lbell{color:var(--ink)}.unv-lbell .ni{color:var(--blue)}
 .unv-push.on{color:#2E5FBF}
 .unv-push.off{color:#8A94A6}
 .unv-tabs.t4{grid-template-columns:repeat(4,1fr)}
@@ -601,6 +605,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 :root[data-theme=dark] .unv-push.on{color:#8FB4FF}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .unv-badge.ok{color:#5FE0B2}:root:not([data-theme=light]) .unv-badge.no{color:#FF8A8E}:root:not([data-theme=light]) .unv-open{color:#FFB84D}}
 .unv-empty{padding:28px 8px;text-align:center;font-size:14px}
+.unv-eok{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 10px;border-radius:50%;background:rgba(31,169,122,.14);color:var(--ok)}
 /* จอคอม: กล่องกว้างขึ้น ไม่อึดอัด รายการไม่มีแถบเลื่อนแนวนอน ปุ่มไม่ยืดเต็มกล่อง */
 @media (min-width:720px){
 #unv .sw-box{width:min(720px,100%);padding:28px 28px 22px;max-height:min(92vh,880px)}
@@ -1676,6 +1681,17 @@ async function submitPin(){
     gs('api_pinStatus',id).then(i=>{if(pinFor===id){pinInfo=i;renderMy()}}).catch(()=>{});
   }
 }
+/* ไอคอนเส้นชุดเดียวกัน (สีตามโทนของส่วนที่ใช้ผ่าน currentColor) ใช้แทนอีโมจิในหน้าแอดมิน */
+const NI={bell:'<path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 19a2 2 0 0 0 4 0"/>',
+bellOff:'<path d="M8.7 4.9A6 6 0 0 1 18 9c0 3 .8 4.7 1.5 5.5M6 9c0 5-2 6-2 6h11"/><path d="M10 19a2 2 0 0 0 4 0"/><path d="M4 4l16 16"/>',
+send:'<path d="M21 4L3 11l7 3 3 7z"/><path d="M10 14L21 4"/>',
+chev:'<path d="M9 6l6 6-6 6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+new:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 12v5M9.5 14.5h5"/>',
+edit:'<path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14 7l3 3"/>',
+proof:'<path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 7"/>',
+test:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>'};
+const NIc=(k,z)=>`<svg class="ni" viewBox="0 0 24 24" width="${z||14}" height="${z||14}" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NI[k]}</svg>`;
 /* ===== แอดมิน (ผอ.): ดูครูที่ยังไม่ยืนยันตัวตน (ยังไม่ตั้ง PIN) เพื่อแจ้งให้เข้ามาตั้ง PIN ===== */
 async function openUnverified(){
   let r;
@@ -1697,25 +1713,25 @@ function showUnverified(d){
   const msg=list.length?'ครูที่ยังไม่ยืนยันตัวตน (ยังไม่ตั้ง PIN) ตามรายชื่อนี้ กรุณาเข้าระบบ EduTask ที่เมนู "งานของฉัน" เลือกชื่อตัวเอง แล้วตั้ง PIN\n\n'+list.map((t,i)=>(i+1)+'. '+t.name+(t.open?' (งานค้าง '+t.open+')':'')).join('\n'):'';
   const ico=(v)=>v?'<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v7M12 18v.5"/></svg>';
   el.id='unv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','unvT');
-  el.innerHTML=`<div class="sw-box"><div class="unv-hd"><div><h2 class="sw-t" id="unvT">สถานะการยืนยันตัวตนของครู</h2><p>“ยืนยันตัวตน” = เคยตั้ง PIN เข้าใช้งานแล้ว</p></div><button type="button" class="unv-x" aria-label="ปิด">×</button></div>`+
+  el.innerHTML=`<div class="sw-box"><div class="unv-hd"><div><h2 class="sw-t" id="unvT">สถานะการยืนยันตัวตนของครู</h2><p>“ยืนยันตัวตน” = เคยตั้ง PIN เข้าใช้งานแล้ว</p></div><button type="button" class="unv-x" aria-label="ปิด">${NIc('x',16)}</button></div>`+
     `<div class="unv-sum"><div class="unv-sum-t"><span class="unv-pct">${pct}<small>%</small></span><span class="text-sm">ยืนยันแล้ว <b style="color:var(--ink)">${okN}</b> จาก ${all.length||total} ท่าน</span></div>`+
     `<div class="unv-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="สัดส่วนครูที่ยืนยันตัวตนแล้ว"><i style="width:${pct}%"></i></div>`+
-    `<div class="unv-leg"><span><i style="background:var(--ok)"></i>ยืนยันแล้ว <b style="color:var(--ok)">${okN}</b></span><span><i style="background:#E5484D"></i>ยังไม่ยืนยัน <b style="color:#E5484D">${list.length}</b></span>${hasPush?`<span>🔔 เปิดแจ้งเตือนแล้ว <b style="color:var(--ink)">${pushN}</b>/${all.length}</span>`:''}</div></div>`+
+    `<div class="unv-leg"><span><i style="background:var(--ok)"></i>ยืนยันแล้ว <b style="color:var(--ok)">${okN}</b></span><span><i style="background:#E5484D"></i>ยังไม่ยืนยัน <b style="color:#E5484D">${list.length}</b></span>${hasPush?`<span class="unv-lbell">${NIc('bell')}เปิดแจ้งเตือนแล้ว <b style="color:var(--ink)">${pushN}</b>/${all.length}</span>`:''}</div></div>`+
     `<div class="unv-tabs${hasPush?' t4':''}" role="tablist"><button type="button" class="unv-tab" role="tab" data-t="no">ยังไม่ยืนยัน<b>${list.length}</b></button><button type="button" class="unv-tab" role="tab" data-t="ok">ยืนยันแล้ว<b>${okN}</b></button>${hasPush?`<button type="button" class="unv-tab" role="tab" data-t="push">ไม่แจ้งเตือน<b>${noPush.length}</b></button>`:''}<button type="button" class="unv-tab" role="tab" data-t="all">ทั้งหมด<b>${all.length}</b></button></div>`+
     `<input type="search" class="unv-q" placeholder="ค้นหาชื่อหรือกลุ่มสาระ" aria-label="ค้นหาครู" autocomplete="off"><div class="unv-list" role="list"></div>`+
-    `${hasPush?'<button type="button" class="unv-log">📨 ประวัติการส่งแจ้งเตือน<span>ดูว่าส่งถึงใครบ้าง ใครไม่ได้รับ เพราะอะไร</span></button>':''}<div class="sw-b"><button type="button" class="sw-no unv-cp">คัดลอกข้อความ</button><button type="button" class="sw-ok unv-ok">ปิด</button></div></div>`;
+    `${hasPush?`<button type="button" class="unv-log"><i class="ul-i">${NIc('send',18)}</i><span class="ul-t"><b>ประวัติการส่งแจ้งเตือน</b>ดูว่าส่งถึงใครบ้าง ใครไม่ได้รับ เพราะอะไร</span><span class="ul-go">${NIc('chev',18)}</span></button>`:''}<div class="sw-b"><button type="button" class="sw-no unv-cp">คัดลอกข้อความ</button><button type="button" class="sw-ok unv-ok">ปิด</button></div></div>`;
   let tab=list.length?'no':noPush.length?'push':'all',q='',done=false;
   const box=el.querySelector('.unv-list'),tabs=[...el.querySelectorAll('.unv-tab')];
   function row(t){
     const x=TEACHERS.find(a=>a.id===t.id)||{initials:'?'},v=t.verified,c=v?'ok':'no';
-    return `<div class="unv-row ${c}" role="listitem"><span class="unv-av" style="${tbgFlat(x)}">${esc(x.initials||'?')}<em>${ico(v)}</em></span><span class="min-w-0 flex-1"><b class="unv-nm">${esc(t.name)}</b><span class="unv-sb">${esc(t.subject||'')}</span></span><span class="unv-st"><span class="unv-badge ${c}">${v?'ยืนยันแล้ว':'ยังไม่ยืนยัน'}</span>${hasPush?`<span class="unv-push ${t.push?'on':'off'}">${t.push?'🔔 รับแจ้งเตือน'+(t.push>1?' '+t.push+' เครื่อง':''):'🔕 ไม่รับแจ้งเตือน'}</span>`:''}${t.open?`<span class="unv-open">งานค้าง ${t.open}</span>`:''}</span></div>`;
+    return `<div class="unv-row ${c}" role="listitem"><span class="unv-av" style="${tbgFlat(x)}">${esc(x.initials||'?')}<em>${ico(v)}</em></span><span class="min-w-0 flex-1"><b class="unv-nm">${esc(t.name)}</b><span class="unv-sb">${esc(t.subject||'')}</span></span><span class="unv-st"><span class="unv-badge ${c}">${v?'ยืนยันแล้ว':'ยังไม่ยืนยัน'}</span>${hasPush?`<span class="unv-push ${t.push?'on':'off'}">${t.push?NIc('bell')+'รับแจ้งเตือน'+(t.push>1?' '+t.push+' เครื่อง':''):NIc('bellOff')+'ไม่รับแจ้งเตือน'}</span>`:''}${t.open?`<span class="unv-open">งานค้าง ${t.open}</span>`:''}</span></div>`;
   }
   function draw(){
     tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab?'true':'false'));
     const k=q.trim().toLowerCase();
     let rows=tab==='no'?list:tab==='push'?noPush:tab==='ok'?all.filter(t=>t.verified):all.slice().sort((a,b)=>(a.verified-b.verified)||b.open-a.open||String(a.name).localeCompare(b.name,'th'));
     if(k)rows=rows.filter(t=>(t.name+' '+(t.subject||'')).toLowerCase().includes(k));
-    box.innerHTML=rows.length?rows.map(row).join(''):`<p class="unv-empty">${k?'ไม่พบรายชื่อที่ค้นหา':tab==='no'?'ครูทุกท่านยืนยันตัวตนแล้ว 🎉':tab==='push'?'ครูทุกท่านเปิดแจ้งเตือนแล้ว 🎉':'ยังไม่มีครูที่ยืนยันตัวตน'}</p>`;
+    box.innerHTML=rows.length?rows.map(row).join(''):`<p class="unv-empty">${!k&&(tab==='no'||tab==='push')?'<span class="unv-eok">'+NIc('ok',28)+'</span>':''}${k?'ไม่พบรายชื่อที่ค้นหา':tab==='no'?'ครูทุกท่านยืนยันตัวตนแล้ว':tab==='push'?'ครูทุกท่านเปิดแจ้งเตือนแล้ว':'ยังไม่มีครูที่ยืนยันตัวตน'}</p>`;
     box.scrollTop=0;
     const m=curMsg();cp.hidden=!m;cp.textContent=tab==='push'?'คัดลอกวิธีเปิดแจ้งเตือน':'คัดลอกข้อความ';
   }
@@ -1752,9 +1768,9 @@ function showPushLog(d){
   const when=ms=>{if(!ms)return'';const t=new Date(ms),n=new Date(),hm=t.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
     if(t.toDateString()===n.toDateString())return'วันนี้ '+hm;if(t.toDateString()===new Date(n-864e5).toDateString())return'เมื่อวาน '+hm;
     return t.toLocaleDateString('th-TH',{day:'numeric',month:'short'})+' '+hm};
-  const ic={new:'📝',edit:'✏️',ack:'✅',proof:'📎',daily:'⏰',test:'🧪'};
+  const ic={new:NIc('new',18),edit:NIc('edit',18),ack:NIc('ok',18),proof:NIc('proof',18),daily:NIc('clock',18),test:NIc('test',18)};
   el.id='plog';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','plogT');
-  el.innerHTML=`<div class="sw-box"><div class="unv-hd"><div><h2 class="sw-t" id="plogT">ประวัติการส่งแจ้งเตือน</h2><p>“สำเร็จ” = Firebase รับไปส่งแล้ว (ถ้าครูปิดสิทธิ์หรือเครื่องประหยัดแบต อาจไม่เด้ง)</p></div><button type="button" class="unv-x" aria-label="ปิด">×</button></div>`+
+  el.innerHTML=`<div class="sw-box"><div class="unv-hd"><div><h2 class="sw-t" id="plogT">ประวัติการส่งแจ้งเตือน</h2><p>“สำเร็จ” = Firebase รับไปส่งแล้ว (ถ้าครูปิดสิทธิ์หรือเครื่องประหยัดแบต อาจไม่เด้ง)</p></div><button type="button" class="unv-x" aria-label="ปิด">${NIc('x',16)}</button></div>`+
     `<div class="pl-sum"><div><b>${sm.rounds||0}</b><span>ครั้งที่ส่ง (7 วัน)</span></div><div><b style="color:${sm.total&&pct<100?'#C93338':'var(--ok)'}">${sm.total?pct+'%':'–'}</b><span>ส่งถึงเครื่องสำเร็จ ${sm.sent||0}/${sm.total||0}</span></div><div><b>${d.devices||0}</b><span>เครื่องที่ลงทะเบียน</span></div></div>`+
     (sm.skipped?`<div class="pl-warn">มี ${sm.skipped} ครั้งใน 7 วันที่ไม่ได้ส่งเลย เพราะผู้รับยังไม่เปิดแจ้งเตือน</div>`:'')+
     `<div class="unv-tabs pl-tabs" role="tablist"><button type="button" class="unv-tab" role="tab" data-t="all">ทั้งหมด<b>${items.length}</b></button><button type="button" class="unv-tab" role="tab" data-t="bad">มีคนไม่ได้รับ<b>${badN}</b></button></div>`+
@@ -1764,13 +1780,13 @@ function showPushLog(d){
   function row(i){
     const st=!i.total?'skip':(i.sent<i.total||/ไม่ได้รับ/.test(i.detail))?'part':'ok';
     const badge=st==='skip'?'<span class="pl-n skip">ไม่ได้ส่ง</span>':`<span class="pl-n ${st}">${i.sent}/${i.total} เครื่อง</span>`;
-    const lines=[i.failed?'<span class="pl-f">✗ '+esc(i.failed)+'</span>':'',i.detail?'<span class="pl-d">'+esc(i.detail)+'</span>':''].join('');
-    return `<div class="pl-row ${st}" role="listitem"><span class="pl-ic" aria-hidden="true">${ic[i.kind]||'🔔'}</span><span class="pl-body"><span class="pl-top"><b>${esc(i.label)}</b><small>${esc(when(i.at))}</small></span><span class="pl-tt">${esc(i.title||'-')}</span>${lines}</span>${badge}</div>`;
+    const lines=[i.failed?'<span class="pl-f">'+NIc('x',11)+esc(i.failed)+'</span>':'',i.detail?'<span class="pl-d">'+esc(i.detail)+'</span>':''].join('');
+    return `<div class="pl-row ${st}" role="listitem"><span class="pl-ic" aria-hidden="true">${ic[i.kind]||NIc('bell',18)}</span><span class="pl-body"><span class="pl-top"><b>${esc(i.label)}</b><small>${esc(when(i.at))}</small></span><span class="pl-tt">${esc(i.title||'-')}</span>${lines}</span>${badge}</div>`;
   }
   function draw(){
     tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab?'true':'false'));
     const rows=tab==='bad'?items.filter(bad):items;
-    box.innerHTML=rows.length?rows.map(row).join(''):`<p class="unv-empty">${tab==='bad'?'ทุกครั้งส่งถึงผู้รับครบ 🎉':'ยังไม่มีประวัติการส่ง (เริ่มบันทึกหลัง Deploy Code.gs เวอร์ชันนี้)'}</p>`;
+    box.innerHTML=rows.length?rows.map(row).join(''):`<p class="unv-empty">${tab==='bad'?'<span class="unv-eok">'+NIc('ok',28)+'</span>ทุกครั้งส่งถึงผู้รับครบ':'ยังไม่มีประวัติการส่ง (เริ่มบันทึกหลัง Deploy Code.gs เวอร์ชันนี้)'}</p>`;
     box.scrollTop=0;
   }
   tabs.forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
