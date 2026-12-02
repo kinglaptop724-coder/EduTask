@@ -576,7 +576,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 .unv-tab[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(30,58,110,.18)}
 .unv-q{width:100%;margin-top:10px;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;font-size:14px;font-family:inherit}
 .unv-q:focus{outline:2px solid var(--blue);outline-offset:1px}
-.unv-list{flex:1;min-height:120px;overflow-y:auto;overscroll-behavior:contain;margin-top:10px;display:grid;gap:8px;align-content:start;padding:2px 4px 2px 0}
+.unv-list{flex:1;min-height:120px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;margin-top:10px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start;padding:2px 6px 2px 0;scrollbar-width:thin}
 .unv-row{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;border-radius:16px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--st)}
 .unv-row.no{--st:#E5484D}
 .unv-row.ok{--st:var(--ok)}
@@ -601,6 +601,33 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 :root[data-theme=dark] .unv-push.on{color:#8FB4FF}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .unv-badge.ok{color:#5FE0B2}:root:not([data-theme=light]) .unv-badge.no{color:#FF8A8E}:root:not([data-theme=light]) .unv-open{color:#FFB84D}}
 .unv-empty{padding:28px 8px;text-align:center;font-size:14px}
+/* จอคอม: กล่องกว้างขึ้น ไม่อึดอัด รายการไม่มีแถบเลื่อนแนวนอน ปุ่มไม่ยืดเต็มกล่อง */
+@media (min-width:720px){
+#unv .sw-box{width:min(720px,100%);padding:28px 28px 22px;max-height:min(92vh,880px)}
+#unv .unv-hd h2{font-size:22px}
+#unv .unv-hd p{font-size:14px;margin-top:4px}
+#unv .unv-sum{margin-top:18px;padding:18px 20px}
+#unv .unv-pct{font-size:34px}
+#unv .unv-bar{height:12px;margin-top:12px}
+#unv .unv-leg{gap:24px;margin-top:12px;font-size:14px}
+#unv .unv-tabs{margin-top:18px;gap:6px;padding:5px}
+#unv .unv-tab{min-height:44px;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+#unv .unv-tab b{margin:0;min-width:26px;padding:2px 8px;border-radius:99px;background:rgba(46,95,191,.1);font-size:12px;line-height:1.5}
+#unv .unv-tab[aria-selected=true] b{background:var(--blue);color:#fff}
+#unv .unv-tabs.t4 .unv-tab{flex-direction:row;font-size:14px;gap:8px}
+#unv .unv-q{margin-top:14px;min-height:46px;font-size:15px}
+#unv .unv-list{margin-top:14px;min-height:260px;gap:10px}
+#unv .unv-row{padding:12px 16px 12px 12px;gap:14px}
+#unv .unv-av{width:50px;height:50px}
+#unv .unv-nm{font-size:15px}
+#unv .unv-sb{font-size:13px;margin-top:2px}
+#unv .unv-st{flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;max-width:62%}
+#unv .unv-push{font-size:12px}
+#unv .unv-open{font-size:12px}
+#unv .unv-log{margin-top:16px;padding:12px 16px}
+#unv .sw-b{justify-content:flex-end;margin-top:16px}
+#unv .sw-b button{flex:0 0 auto;min-width:160px}
+}
 @media (max-width:380px){.unv-st .unv-open{display:none}.unv-av{width:40px;height:40px}}
 /* มือถือ: แถบเมนูล่างเหลือ 5 ปุ่มเท่ากัน ไม่เบียด | ปุ่ม "มอบหมายงาน" ย้ายเป็นปุ่มลอยมุมขวาเหนือแถบ */
 @media(max-width:760px){
