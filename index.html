@@ -527,15 +527,15 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 .rk-who small{display:block;font-size:12px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rk-go{grid-column:3;grid-row:1;color:var(--txt);opacity:.55;transition:transform .2s,opacity .2s}.rk:hover .rk-go{transform:translateX(2px);opacity:1;color:var(--blue)}
 .rk-st{display:grid;grid-template-columns:repeat(3,86px);gap:8px;grid-column:2;grid-row:1}
-.rk-c{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 4px 6px;border-radius:12px;font-size:11px;line-height:1.3;text-align:center;color:var(--txt);background:var(--mist);white-space:nowrap}
-.rk-c.late{background:rgba(229,72,77,.10)}.rk-c.ack{background:rgba(242,154,31,.14)}
+.rk-c{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 4px 6px;border-radius:12px;font-size:11px;line-height:1.3;text-align:center;color:var(--txt);background:#F5F7FB;white-space:nowrap}
+.rk-c.late{--k:#E5484D}.rk-c.ack{--k:#F29A1F}.rk-c.open{--k:#2E5FBF}.rk-l{display:inline-flex;align-items:center;gap:5px}.rk-l i{width:6px;height:6px;border-radius:50%;background:var(--k);flex-shrink:0}
 .rk-c b{font-size:20px;line-height:1.15;font-weight:700}
 .rk-c.late b{color:#E5484D}.rk-c.ack b{color:#B86E00}.rk-c.open b{color:var(--ink)}
-.rk-c.zero{background:#F1F3F7;color:#8A94A6}.rk-c.zero b{color:#8A94A6!important}
+.rk-c.zero{--k:#B8C0CE;color:#8A94A6}.rk-c.zero b{color:#8A94A6!important}
 @container (max-width:600px){.rk{grid-template-columns:minmax(0,1fr) 18px}.rk-st{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(3,1fr)}.rk-go{grid-column:2}}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .rk-c.zero{background:rgba(154,164,181,.14);color:#9AA4B5}:root:not([data-theme=light]) .rk-c.zero b{color:#9AA4B5!important}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .rk-c{background:rgba(255,255,255,.06)}:root:not([data-theme=light]) .rk-c.zero{color:#9AA4B5}:root:not([data-theme=light]) .rk-c.zero b{color:#9AA4B5!important}}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .rk-c.late b{color:#FF8A8E}:root:not([data-theme=light]) .rk-c.ack b{color:#FFB84D}}
-:root[data-theme=dark] .rk-c.late b{color:#FF8A8E}:root[data-theme=dark] .rk-c.ack b{color:#FFB84D}
+:root[data-theme=dark] .rk-c{background:rgba(255,255,255,.06)}:root[data-theme=dark] .rk-c.late b{color:#FF8A8E}:root[data-theme=dark] .rk-c.ack b{color:#FFB84D}
 #plog{position:fixed;inset:0;z-index:170;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,26,46,.55);backdrop-filter:blur(4px)}
 #plog .sw-box{transform:none;width:min(520px,100%);text-align:left;padding:22px 18px 18px;display:flex;flex-direction:column;max-height:min(90vh,780px)}
 .unv-log{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;text-align:left;border:1px solid var(--line);background:var(--mist);border-radius:14px;padding:10px 14px;color:var(--ink);cursor:pointer;font-family:inherit}
@@ -1343,7 +1343,7 @@ function dashExtra(open,left){
   $('dashRisk').innerHTML=ttl('ครูที่ควรติดตาม',(rk.length?rk.length+' ท่าน · ':'')+'เรียงตามงานที่เลยกำหนด แล้วตามด้วยงานที่ยังไม่รับทราบ · แตะเพื่อดูงาน')+(rk.length
     ?`<div class="rk-list dash-scroll">${rk.map((r,i)=>`<button type="button" class="rk ${r.late?'sev-late':r.noAck?'sev-ack':''}" onclick="openTeacher('${r.t.id}')" aria-label="ดูงานของ ${esc(r.t.name)}">
       <span class="rk-hd"><span class="rk-no n${i+1}">${i+1}</span><span class="tile rk-av" style="${tbgFlat(r.t)}">${esc(r.t.initials)}</span><span class="rk-who"><b>${esc(r.t.name)}</b>${r.t.subject&&r.t.subject!=='-'?`<small>${esc(r.t.subject)}</small>`:''}</span></span>
-      <span class="rk-st"><span class="rk-c late${r.late?'':' zero'}"><b>${r.late}</b>เลยกำหนด</span><span class="rk-c ack${r.noAck?'':' zero'}"><b>${r.noAck}</b>ยังไม่รับทราบ</span><span class="rk-c open"><b>${r.open}</b>งานค้าง</span></span><svg class="rk-go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</div>`
+      <span class="rk-st"><span class="rk-c late${r.late?'':' zero'}"><b>${r.late}</b><span class="rk-l"><i></i>เลยกำหนด</span></span><span class="rk-c ack${r.noAck?'':' zero'}"><b>${r.noAck}</b><span class="rk-l"><i></i>ยังไม่รับทราบ</span></span><span class="rk-c open"><b>${r.open}</b><span class="rk-l"><i></i>งานค้าง</span></span></span><svg class="rk-go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</div>`
     :none('ไม่มีครูที่ต้องติดตาม'));
   const rkn=document.querySelector('#dashRisk .rk-list');if(rkn)rkn.scrollTop=rkTop;
 }
