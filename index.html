@@ -515,7 +515,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 .du-p{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap;flex-shrink:0;color:var(--t);background:rgba(46,95,191,.1);background:color-mix(in srgb,var(--c) 14%,var(--card))}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .du.late{--t:#FF8A8E}:root:not([data-theme=light]) .du.soon{--t:#FFB84D}:root:not([data-theme=light]) .du{--t:#8FB4FF}:root:not([data-theme=light]) .du.late{--t:#FF8A8E}:root:not([data-theme=light]) .du.soon{--t:#FFB84D}}
 :root[data-theme=dark] .du{--t:#8FB4FF}:root[data-theme=dark] .du.late{--t:#FF8A8E}:root[data-theme=dark] .du.soon{--t:#FFB84D}
-.rk-list{display:grid;gap:12px;container-type:inline-size}
+.rk-list{display:grid;gap:12px;container-type:inline-size;align-content:start}.rk-list.dash-scroll{max-height:480px}
 .rk{--st:var(--blue);display:grid;grid-template-columns:minmax(0,1fr) auto 18px;align-items:center;gap:12px 16px;width:100%;text-align:left;font-family:inherit;padding:14px 16px 14px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);cursor:pointer;transition:box-shadow .15s,transform .1s}.rk.sev-late{--st:#E5484D}.rk.sev-ack{--st:#F29A1F}
 .rk:hover{box-shadow:0 12px 26px -16px rgba(30,58,110,.55)}.rk:active{transform:scale(.99)}
 .rk:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -1338,12 +1338,14 @@ function dashExtra(open,left){
     :none('ยังไม่มีข้อมูลงาน'));
   // 4) ครูที่ควรติดตาม: เลยกำหนด / ยังไม่รับทราบ (เฉพาะงานที่ยังไม่เสร็จ)
   const rk=TEACHERS.map(t=>{const m=open.filter(j=>j.teacherIds?.includes(t.id));return{t,late:m.filter(j=>left(j)<0).length,noAck:m.filter(j=>!(j.acks||{})[t.id]).length,open:m.length}})
-    .filter(r=>r.late||r.noAck).sort((x,y)=>y.late-x.late||y.noAck-x.noAck||y.open-x.open).slice(0,5);
-  $('dashRisk').innerHTML=ttl('ครูที่ควรติดตาม','5 อันดับแรก เรียงตามงานที่เลยกำหนด แล้วตามด้วยงานที่ยังไม่รับทราบ · แตะเพื่อดูงาน')+(rk.length
-    ?`<div class="rk-list">${rk.map((r,i)=>`<button type="button" class="rk ${r.late?'sev-late':r.noAck?'sev-ack':''}" onclick="openTeacher('${r.t.id}')" aria-label="ดูงานของ ${esc(r.t.name)}">
+    .filter(r=>r.late||r.noAck).sort((x,y)=>y.late-x.late||y.noAck-x.noAck||y.open-x.open);
+  const rkc=document.querySelector('#dashRisk .rk-list'),rkTop=rkc?rkc.scrollTop:0;
+  $('dashRisk').innerHTML=ttl('ครูที่ควรติดตาม',(rk.length?rk.length+' ท่าน · ':'')+'เรียงตามงานที่เลยกำหนด แล้วตามด้วยงานที่ยังไม่รับทราบ · แตะเพื่อดูงาน')+(rk.length
+    ?`<div class="rk-list dash-scroll">${rk.map((r,i)=>`<button type="button" class="rk ${r.late?'sev-late':r.noAck?'sev-ack':''}" onclick="openTeacher('${r.t.id}')" aria-label="ดูงานของ ${esc(r.t.name)}">
       <span class="rk-hd"><span class="rk-no n${i+1}">${i+1}</span><span class="tile rk-av" style="${tbgFlat(r.t)}">${esc(r.t.initials)}</span><span class="rk-who"><b>${esc(r.t.name)}</b>${r.t.subject&&r.t.subject!=='-'?`<small>${esc(r.t.subject)}</small>`:''}</span></span>
       <span class="rk-st"><span class="rk-c late${r.late?'':' zero'}"><b>${r.late}</b>เลยกำหนด</span><span class="rk-c ack${r.noAck?'':' zero'}"><b>${r.noAck}</b>ยังไม่รับทราบ</span><span class="rk-c open"><b>${r.open}</b>งานค้าง</span></span><svg class="rk-go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</div>`
     :none('ไม่มีครูที่ต้องติดตาม'));
+  const rkn=document.querySelector('#dashRisk .rk-list');if(rkn)rkn.scrollTop=rkTop;
 }
 
 function renderStats(){
