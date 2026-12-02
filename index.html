@@ -499,6 +499,22 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 .pin-in{font-size:24px;font-weight:700;letter-spacing:.5em;padding:12px 14px 12px calc(14px + .5em);border:1.5px solid var(--line);border-radius:14px;text-align:center;color:var(--ink)}
 .pin-in:focus{border-color:var(--blue)}
 .pin-in:disabled{opacity:.5}
+.du-list{display:grid;gap:10px}
+.du{--c:#2E5FBF;--t:#2E5FBF;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 14px 12px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);transition:box-shadow .15s}
+.du:hover{box-shadow:0 12px 26px -16px rgba(30,58,110,.55)}
+.du.late{--c:#E5484D;--t:#D93A3F}.du.soon{--c:#F29A1F;--t:#B86E00}
+.du-d{display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:56px;border-radius:14px;flex-shrink:0;background:var(--mist);background:color-mix(in srgb,var(--c) 13%,var(--card));color:var(--t);line-height:1.1}
+.du-d b{font-size:21px;font-weight:800}.du-d small{font-size:11px;font-weight:700;margin-top:2px}
+.du-b{flex:1 1 200px;min-width:0}
+.du-t{display:block;font-size:14.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.du-m{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:5px;font-size:12px;line-height:1.4}
+.du-m>span{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.du-as{padding:1px 9px;border-radius:99px;background:var(--mist);color:var(--ink);font-weight:600}
+.du-tc{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.du-tc svg{flex-shrink:0;color:var(--blue)}
+.du-p{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap;flex-shrink:0;color:var(--t);background:rgba(46,95,191,.1);background:color-mix(in srgb,var(--c) 14%,var(--card))}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .du.late{--t:#FF8A8E}:root:not([data-theme=light]) .du.soon{--t:#FFB84D}:root:not([data-theme=light]) .du{--t:#8FB4FF}:root:not([data-theme=light]) .du.late{--t:#FF8A8E}:root:not([data-theme=light]) .du.soon{--t:#FFB84D}}
+:root[data-theme=dark] .du{--t:#8FB4FF}:root[data-theme=dark] .du.late{--t:#FF8A8E}:root[data-theme=dark] .du.soon{--t:#FFB84D}
 .rk-list{display:grid;gap:12px;container-type:inline-size}
 .rk{--st:var(--blue);display:grid;grid-template-columns:minmax(0,1fr) auto 18px;align-items:center;gap:12px 16px;width:100%;text-align:left;font-family:inherit;padding:14px 16px 14px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--st);cursor:pointer;transition:box-shadow .15s,transform .1s}.rk.sev-late{--st:#E5484D}.rk.sev-ack{--st:#F29A1F}
 .rk:hover{box-shadow:0 12px 26px -16px rgba(30,58,110,.55)}.rk:active{transform:scale(.99)}
@@ -1287,7 +1303,9 @@ function renderDashboard(){
   const dsn=document.querySelector('#dashTeachers .dash-scroll');if(dsn)dsn.scrollTop=dsTop;
   $('dashUrg').innerHTML=`<p class="font-bold mb-4" style="color:var(--ink)">งานที่ยังไม่เสร็จตามความสำคัญ</p><div class="space-y-4">${Object.entries(URG).map(([k,v])=>{const c=open.filter(t=>t.urgency===k).length;return `<div><div class="flex justify-between text-sm mb-1"><span>${v[0]}</span><b style="color:var(--ink)">${c}</b></div><div class="h-3 rounded-full overflow-hidden" style="background:var(--mist)"><div class="bar h-full rounded-full" style="width:${open.length?c/open.length*100:0}%;background:${v[1]}"></div></div></div>`}).join('')}</div>`;
   const due=[...open].sort((x,y)=>x.dueDate.localeCompare(y.dueDate)).slice(0,5);
-  $('dashDue').innerHTML=`<p class="font-bold mb-3" style="color:var(--ink)">งานที่ใกล้ครบกำหนด</p>`+(due.length?`<div class="space-y-2">${due.map(t=>{const tn=(t.teacherIds||[]).map(id=>(TEACHERS.find(x=>x.id===id)||{}).name).filter(Boolean),d=left(t),lbl=d<0?`เลยกำหนด ${-d} วัน`:d===0?'ครบกำหนดวันนี้':`อีก ${d} วัน`,c=d<0?'#E5484D':d<=3?'#F29A1F':'#2E5FBF';return `<div class="flex items-center gap-3 p-3 rounded-xl" style="background:var(--mist)"><div class="flex-1 min-w-0"><p class="text-sm font-semibold truncate" style="color:var(--ink)">${esc(t.title)}</p><p class="text-xs">${fmtDate(t.dueDate)} • ${esc(t.assigner)}</p><p class="text-xs truncate" title="${esc(tn.join(', '))}">👤 ${tn.length?(tn.length===TEACHERS.length&&tn.length>3?`ครูทั้งหมด ${tn.length} ท่าน`:esc(tn.slice(0,2).join(', '))+(tn.length>2?` และอีก ${tn.length-2} ท่าน`:'')):'ไม่พบรายชื่อครู'}</p></div><span class="pill shrink-0" style="background:${c}22;color:${c}">${lbl}</span></div>`}).join('')}</div>`:`<p class="text-sm py-6 text-center">ไม่มีงานค้างแล้ว</p>`);
+  const dI=(p,z)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`,
+    dUser=dI('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',13),dAl=dI('<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',13),dClk=dI('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',13);
+  $('dashDue').innerHTML=`<p class="font-bold" style="color:var(--ink)">งานที่ใกล้ครบกำหนด</p><p class="text-xs mb-4">5 งานที่ค้างอยู่และครบกำหนดเร็วที่สุด</p>`+(due.length?`<div class="du-list">${due.map(t=>{const tn=(t.teacherIds||[]).map(id=>(TEACHERS.find(x=>x.id===id)||{}).name).filter(Boolean),d=left(t),lbl=d<0?`เลยกำหนด ${-d} วัน`:d===0?'ครบกำหนดวันนี้':`อีก ${d} วัน`,cl=d<0?'late':d<=3?'soon':'',fd=fmtDate(t.dueDate).split(' '),who=tn.length?(tn.length===TEACHERS.length&&tn.length>3?`ครูทั้งหมด ${tn.length} ท่าน`:esc(tn.slice(0,2).join(', '))+(tn.length>2?` และอีก ${tn.length-2} ท่าน`:'')):'ไม่พบรายชื่อครู';return `<div class="du ${cl}"><span class="du-d" title="${esc(fmtDate(t.dueDate))}"><b>${esc(fd[0]||'-')}</b><small>${esc(fd[1]||'')}</small></span><div class="du-b"><span class="du-t" title="${esc(t.title)}">${esc(t.title)}</span><div class="du-m"><span class="du-as">${esc(t.assigner)}</span><span class="du-tc" title="${esc(tn.join(', '))}">${dUser}${who}</span></div></div><span class="du-p">${d<0?dAl:dClk}${lbl}</span></div>`}).join('')}</div>`:`<p class="text-sm py-6 text-center">ไม่มีงานค้างแล้ว</p>`);
   dashExtra(open,left);
 }
 
